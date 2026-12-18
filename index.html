@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BallsTrack — Shared Gym & Run Tracker</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar for sleek dark look */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #18181b; }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #52525b; }
+    .glass {
+      background: rgba(24, 24, 27, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.8);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 glass border-b border-zinc-800/80">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <i data-lucide="dumbbell" class="w-5 h-5 text-zinc-950"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-none text-white">BallsTrack</h1>
+          <p class="text-[11px] text-zinc-400 flex items-center gap-1 mt-0.5">
+            <span id="syncDot" class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="syncStatus">Connecting...</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Controls: Profile Switcher, Units, Export -->
+      <div class="flex items-center gap-2">
+        <!-- Active Friend Switcher -->
+        <button id="userSwitchBtn" title="Switch who is logging"
+          class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-zinc-900 border border-zinc-700/80 hover:border-emerald-500/60 transition text-xs font-medium">
+          <span id="activeUserDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span id="activeUserName" class="max-w-[80px] sm:max-w-[110px] truncate">You</span>
+          <i data-lucide="repeat" class="w-3.5 h-3.5 text-zinc-400"></i>
+        </button>
+
+        <!-- Unit Toggle -->
+        <button id="unitToggleBtn" title="Toggle kg/km vs lbs/mi"
+          class="px-2.5 py-1.5 rounded-xl bg-zinc-900 border border-zinc-700/80 hover:border-zinc-500 transition text-xs font-semibold text-zinc-200">
+          kg / km
+        </button>
+
+        <!-- Export Menu Trigger -->
+        <button id="exportBtn" title="Export / Backup Data"
+          class="p-2 rounded-xl bg-zinc-900 border border-zinc-700/80 hover:border-zinc-500 transition text-zinc-300">
+          <i data-lucide="download" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Navigation Tabs -->
+    <div class="hidden sm:block max-w-6xl mx-auto px-4 pb-2">
+      <nav class="inline-flex p-1 rounded-xl bg-zinc-900/90 border border-zinc-800 gap-1">
+        <button data-tab="dashboard" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+        </button>
+        <button data-tab="weights" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2">
+          <i data-lucide="dumbbell" class="w-4 h-4"></i> Weight Tracker
+        </button>
+        <button data-tab="runs" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2">
+          <i data-lucide="footprints" class="w-4 h-4"></i> Long Runs
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 pb-24 sm:pb-10 space-y-6">
+
+    <!-- Friend Filter Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-1.5 bg-zinc-900/80 p-1 rounded-xl border border-zinc-800">
+        <button data-filter="All" class="filter-btn px-3 py-1 rounded-lg text-xs font-medium transition">Both</button>
+        <button data-filter="Alex" id="filterUserA" class="filter-btn px-3 py-1 rounded-lg text-xs font-medium transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Alex</span>
+        </button>
+        <button data-filter="Sam" id="filterUserB" class="filter-btn px-3 py-1 rounded-lg text-xs font-medium transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-indigo-400"></span><span>Sam</span>
+        </button>
+      </div>
+      <button id="editNamesBtn" class="text-xs text-zinc-400 hover:text-zinc-200 underline underline-offset-4 transition">
+        Edit friend names
+      </button>
+    </div>
+
+    <!-- ==================== DASHBOARD TAB ==================== -->
+    <section id="tab-dashboard" class="space-y-6">
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2">
+            <span>Total Entries</span>
+            <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <p id="statTotalWorkouts" class="text-2xl sm:text-3xl font-bold text-white">0</p>
+          <p class="text-[11px] text-zinc-500 mt-1">Weights + Runs logged</p>
+        </div>
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2">
+            <span>Total Volume</span>
+            <i data-lucide="flame" class="w-4 h-4 text-orange-400"></i>
+          </div>
+          <p id="statTotalVolume" class="text-2xl sm:text-3xl font-bold text-white">0</p>
+          <p id="statVolumeUnit" class="text-[11px] text-zinc-500 mt-1">kg lifted</p>
+        </div>
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2">
+            <span>Run Distance</span>
+            <i data-lucide="route" class="w-4 h-4 text-indigo-400"></i>
+          </div>
+          <p id="statTotalDistance" class="text-2xl sm:text-3xl font-bold text-white">0</p>
+          <p id="statDistanceUnit" class="text-[11px] text-zinc-500 mt-1">km total</p>
+        </div>
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2">
+            <span>Active Streak</span>
+            <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+          </div>
+          <p id="statStreak" class="text-2xl sm:text-3xl font-bold text-white">0 wks</p>
+          <p class="text-[11px] text-zinc-500 mt-1">Consecutive weeks</p>
+        </div>
+      </div>
+
+      <!-- Progress Chart Card -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-semibold text-white">Strength Progression</h2>
+            <p class="text-xs text-zinc-400">Estimated 1RM (Epley) &amp; top weight over time</p>
+          </div>
+          <select id="chartExerciseSelect"
+            class="bg-zinc-950 border border-zinc-700 text-zinc-100 text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500">
+          </select>
+        </div>
+        <div class="relative h-64 sm:h-72 w-full">
+          <canvas id="progressChart"></canvas>
+          <div id="chartEmptyState" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-zinc-900/90 rounded-xl border border-dashed border-zinc-800">
+            <i data-lucide="line-chart" class="w-8 h-8 text-zinc-600 mb-2"></i>
+            <p class="text-sm font-medium text-zinc-300">No lift data yet</p>
+            <p class="text-xs text-zinc-500 mt-1">Log your first weight set to see your strength progression chart here.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity Feed -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-base sm:text-lg font-semibold text-white">Recent Activity</h2>
+          <span class="text-xs text-zinc-400">Shared live feed</span>
+        </div>
+        <div id="recentActivityList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== WEIGHT TRACKER TAB ==================== -->
+    <section id="tab-weights" class="hidden space-y-6">
+      <!-- Add / Edit Lift Form -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="liftFormTitle" class="text-base sm:text-lg font-semibold text-white flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-emerald-400"></i> Log Weight Set
+          </h2>
+          <button id="cancelLiftEditBtn" class="hidden text-xs text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-zinc-800">
+            Cancel Edit
+          </button>
+        </div>
+
+        <!-- Quick Exercise Presets -->
+        <div class="flex flex-wrap gap-1.5 mb-4">
+          <button type="button" class="preset-btn px-2.5 py-1 rounded-lg text-xs bg-zinc-800 hover:bg-emerald-500/20 hover:text-emerald-300 border border-zinc-700/70 transition">Bench Press</button>
+          <button type="button" class="preset-btn px-2.5 py-1 rounded-lg text-xs bg-zinc-800 hover:bg-emerald-500/20 hover:text-emerald-300 border border-zinc-700/70 transition">Squat</button>
+          <button type="button" class="preset-btn px-2.5 py-1 rounded-lg text-xs bg-zinc-800 hover:bg-emerald-500/20 hover:text-emerald-300 border border-zinc-700/70 transition">Deadlift</button>
+          <button type="button" class="preset-btn px-2.5 py-1 rounded-lg text-xs bg-zinc-800 hover:bg-emerald-500/20 hover:text-emerald-300 border border-zinc-700/70 transition">Overhead Press</button>
+          <button type="button" class="preset-btn px-2.5 py-1 rounded-lg text-xs bg-zinc-800 hover:bg-emerald-500/20 hover:text-emerald-300 border border-zinc-700/70 transition">Barbell Row</button>
+          <button type="button" class="preset-btn px-2.5 py-1 rounded-lg text-xs bg-zinc-800 hover:bg-emerald-500/20 hover:text-emerald-300 border border-zinc-700/70 transition">Pull-ups</button>
+          <button type="button" class="preset-btn px-2.5 py-1 rounded-lg text-xs bg-zinc-800 hover:bg-emerald-500/20 hover:text-emerald-300 border border-zinc-700/70 transition">Incline DB Press</button>
+        </div>
+
+        <form id="liftForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <div class="lg:col-span-2">
+            <label class="block text-xs text-zinc-400 mb-1">Exercise</label>
+            <input id="liftExercise" type="text" required placeholder="e.g. Bench Press"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Weight (<span class="unit-weight-label">kg</span>)</label>
+            <input id="liftWeight" type="number" step="0.5" min="0" required placeholder="80"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Reps</label>
+            <input id="liftReps" type="number" min="1" required placeholder="8"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Sets</label>
+            <input id="liftSets" type="number" min="1" value="3" required
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Date</label>
+            <input id="liftDate" type="date" required
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-4">
+            <label class="block text-xs text-zinc-400 mb-1">Notes (optional)</label>
+            <input id="liftNotes" type="text" placeholder="e.g. Felt strong, pause reps on last set"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-2 flex items-end">
+            <button type="submit" id="liftSubmitBtn"
+              class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-zinc-950 font-semibold rounded-xl px-4 py-2.5 text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20">
+              <i data-lucide="save" class="w-4 h-4"></i> Save Lift
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Lifting Log List -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <h3 class="text-base font-semibold text-white">Lifting History</h3>
+          <input id="liftSearch" type="text" placeholder="Search exercise or notes..."
+            class="bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 sm:w-56" />
+        </div>
+        <div id="liftsList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== LONG RUNS TAB ==================== -->
+    <section id="tab-runs" class="hidden space-y-6">
+      <!-- Add / Edit Run Form -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="runFormTitle" class="text-base sm:text-lg font-semibold text-white flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-400"></i> Log Long Run
+          </h2>
+          <button id="cancelRunEditBtn" class="hidden text-xs text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-zinc-800">
+            Cancel Edit
+          </button>
+        </div>
+
+        <form id="runForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Date</label>
+            <input id="runDate" type="date" required
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Distance (<span class="unit-dist-label">km</span>)</label>
+            <input id="runDistance" type="number" step="0.01" min="0.1" required placeholder="10.0"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Duration (mm:ss or hh:mm:ss)</label>
+            <input id="runDuration" type="text" required placeholder="52:30"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="lg:col-span-3">
+            <label class="block text-xs text-zinc-400 mb-1">Route / Notes (optional)</label>
+            <input id="runNotes" type="text" placeholder="e.g. Hyde Park loop, easy Zone 2 pace"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-4 flex items-center gap-2 text-xs text-zinc-400">
+            <span>Estimated Pace:</span>
+            <span id="livePacePreview" class="font-semibold text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-lg">--:-- /km</span>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-2">
+            <button type="submit" id="runSubmitBtn"
+              class="w-full bg-indigo-500 hover:bg-indigo-400 active:scale-[0.98] text-white font-semibold rounded-xl px-4 py-2.5 text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20">
+              <i data-lucide="save" class="w-4 h-4"></i> Save Run
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Run History List -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6">
+        <h3 class="text-base font-semibold text-white mb-4">Run History</h3>
+        <div id="runsList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-40 glass border-t border-zinc-800 px-3 py-2 flex justify-around">
+    <button data-tab="dashboard" class="tab-btn-mobile flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-[11px] font-medium transition">
+      <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+    </button>
+    <button data-tab="weights" class="tab-btn-mobile flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-[11px] font-medium transition">
+      <i data-lucide="dumbbell" class="w-5 h-5"></i> Weights
+    </button>
+    <button data-tab="runs" class="tab-btn-mobile flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-[11px] font-medium transition">
+      <i data-lucide="footprints" class="w-5 h-5"></i> Runs
+    </button>
+  </nav>
+
+  <!-- Edit Names Modal -->
+  <div id="namesModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Edit Friend Names</h3>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1 flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Person 1 Name
+          </label>
+          <input id="inputNameA" type="text" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1 flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span> Person 2 Name
+          </label>
+          <input id="inputNameB" type="text" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="closeNamesModal" class="px-4 py-2 rounded-xl text-xs font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700">Cancel</button>
+        <button id="saveNamesBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-950 bg-emerald-500 hover:bg-emerald-400">Save Names</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold text-white">Backup &amp; Export Data</h3>
+        <button id="closeExportModal" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs text-zinc-400">Download all logged weights and long runs to keep a permanent backup.</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button id="exportJsonBtn" class="px-4 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-sm font-medium text-white transition flex flex-col items-center gap-1">
+          <i data-lucide="file-json" class="w-5 h-5 text-emerald-400"></i> Export JSON
+        </button>
+        <button id="exportCsvBtn" class="px-4 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-sm font-medium text-white transition flex flex-col items-center gap-1">
+          <i data-lucide="file-spreadsheet" class="w-5 h-5 text-indigo-400"></i> Export CSV
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirm Modal (No browser confirm()) -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-xs w-full p-5 space-y-4 shadow-2xl text-center">
+      <div class="w-10 h-10 rounded-full bg-red-500/15 text-red-400 flex items-center justify-center mx-auto">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h3 class="text-base font-semibold text-white">Delete this entry?</h3>
+        <p class="text-xs text-zinc-400 mt-1">This removes it for both you and your friend.</p>
+      </div>
+      <div class="flex gap-2">
+        <button id="cancelDeleteBtn" class="flex-1 px-4 py-2 rounded-xl text-xs font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700">Cancel</button>
+        <button id="confirmDeleteBtn" class="flex-1 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-red-600 hover:bg-red-500">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+    <div id="toastInner" class="px-4 py-2 rounded-xl bg-zinc-800 border border-emerald-500/40 text-xs font-medium text-white shadow-xl flex items-center gap-2">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+      <span id="toastMsg">Saved</span>
+    </div>
+  </div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, setDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== STATE ====================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let useCloud = false;
+
+    const state = {
+      activeTab: 'dashboard',
+      unit: 'metric', // 'metric' (kg/km) or 'imperial' (lbs/mi)
+      names: { A: 'Alex', B: 'Sam' },
+      activeSlot: 'A', // 'A' or 'B'
+      filterUser: 'All', // 'All', 'A', 'B'
+      lifts: [],
+      runs: [],
+      editingLiftId: null,
+      editingRunId: null,
+      pendingDelete: null, // { type: 'lift'|'run', id }
+      chartInstance: null
+    };
+
+    const KG_TO_LBS = 2.20462262;
+    const KM_TO_MI = 0.62137119;
+
+    // Fresh start: zero pre-seeded workouts or runs
+    // ==================== HELPERS ====================
+    const todayISO = () => new Date().toISOString().split('T')[0];
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const inner = document.getElementById('toastInner');
+      const msgEl = document.getElementById('toastMsg');
+      msgEl.textContent = msg;
+      inner.className = `px-4 py-2 rounded-xl bg-zinc-800 border ${isError ? 'border-red-500/50' : 'border-emerald-500/40'} text-xs font-medium text-white shadow-xl flex items-center gap-2`;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none'), 2400);
+    }
+
+    function setSyncBadge(text, colorClass) {
+      document.getElementById('syncStatus').textContent = text;
+      const dot = document.getElementById('syncDot');
+      dot.className = `inline-block w-1.5 h-1.5 rounded-full ${colorClass}`;
+    }
+
+    function formatWeight(kg) {
+      const val = state.unit === 'metric' ? kg : kg * KG_TO_LBS;
+      return `${Number(val.toFixed(1))} ${state.unit === 'metric' ? 'kg' : 'lbs'}`;
+    }
+
+    function formatDist(km) {
+      const val = state.unit === 'metric' ? km : km * KM_TO_MI;
+      return `${Number(val.toFixed(2))} ${state.unit === 'metric' ? 'km' : 'mi'}`;
+    }
+
+    function parseDurationToSec(str) {
+      const parts = str.trim().split(':').map(Number);
+      if (parts.some(isNaN)) return null;
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      return null;
+    }
+
+    function formatDuration(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const mm = String(m).padStart(2, '0');
+      const ss = String(s).padStart(2, '0');
+      return h > 0 ? `${h}:${mm}:${ss}` : `${m}:${ss}`;
+    }
+
+    function formatPace(distanceKm, durationSec) {
+      if (!distanceKm || !durationSec) return '--:--';
+      const dist = state.unit === 'metric' ? distanceKm : distanceKm * KM_TO_MI;
+      const secPerUnit = durationSec / dist;
+      const m = Math.floor(secPerUnit / 60);
+      const s = Math.round(secPerUnit % 60);
+      return `${m}:${String(s).padStart(2, '0')} /${state.unit === 'metric' ? 'km' : 'mi'}`;
+    }
+
+    // Epley formula for estimated 1-Rep Max
+    function est1RM(weightKg, reps) {
+      if (reps === 1) return weightKg;
+      return weightKg * (1 + reps / 30);
+    }
+
+    function getUserBadge(slot) {
+      const isA = slot === 'A';
+      const name = isA ? state.names.A : state.names.B;
+      const cls = isA
+        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+        : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${cls}">
+        <span class="w-1.5 h-1.5 rounded-full ${isA ? 'bg-emerald-400' : 'bg-indigo-400'}"></span>${escapeHtml(name)}
+      </span>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function computePRIds() {
+      const best = {}; // key: `${userSlot}_${exercise.toLowerCase()}` -> { id, val }
+      state.lifts.forEach(l => {
+        const key = `${l.userSlot}_${l.exercise.trim().toLowerCase()}`;
+        const score = est1RM(Number(l.weightKg), Number(l.reps));
+        if (!best[key] || score > best[key].val) {
+          best[key] = { id: l.id, val: score };
+        }
+      });
+      return new Set(Object.values(best).map(b => b.id));
+    }
+
+    function filteredLifts() {
+      return state.lifts
+        .filter(l => state.filterUser === 'All' || l.userSlot === state.filterUser)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    }
+
+    function filteredRuns() {
+      return state.runs
+        .filter(r => state.filterUser === 'All' || r.userSlot === state.filterUser)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    }
+
+    // ==================== FIREBASE INIT ====================
+    async function initCloud() {
+      if (typeof __firebase_config === 'undefined') {
+        // Fresh local preview (starts empty)
+        state.lifts = [];
+        state.runs = [];
+        setSyncBadge('Local preview', 'bg-amber-400');
+        renderAll();
+        return;
+      }
+
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) return;
+
+        useCloud = true;
+        setSyncBadge('Live synced', 'bg-emerald-400');
+
+        const liftsRef = collection(db, 'artifacts', appId, 'public', 'data', 'lifts');
+        const runsRef = collection(db, 'artifacts', appId, 'public', 'data', 'runs');
+        const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'shared');
+
+        onSnapshot(settingsRef, (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data.nameA) state.names.A = data.nameA;
+            if (data.nameB) state.names.B = data.nameB;
+            renderHeaderLabels();
+            renderAll();
+          }
+        }, (err) => console.error('Settings sync error:', err));
+
+        onSnapshot(liftsRef, (snap) => {
+          state.lifts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAll();
+        }, (err) => {
+          console.error('Lifts sync error:', err);
+          setSyncBadge('Sync error', 'bg-red-400');
+        });
+
+        onSnapshot(runsRef, (snap) => {
+          state.runs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAll();
+        }, (err) => console.error('Runs sync error:', err));
+
+      } catch (err) {
+        console.error('Firebase init failed:', err);
+        state.lifts = [];
+        state.runs = [];
+        setSyncBadge('Offline preview', 'bg-amber-400');
+        renderAll();
+      }
+    }
+
+    // ==================== CRUD ACTIONS ====================
+    async function saveLift(data, editId = null) {
+      if (useCloud && currentUser) {
+        const liftsCol = collection(db, 'artifacts', appId, 'public', 'data', 'lifts');
+        if (editId) {
+          await updateDoc(doc(liftsCol, editId), data);
+        } else {
+          await addDoc(liftsCol, data);
+        }
+      } else {
+        if (editId) {
+          state.lifts = state.lifts.map(l => l.id === editId ? { ...l, ...data } : l);
+        } else {
+          state.lifts.push({ id: `local-l-${Date.now()}`, ...data });
+        }
+        renderAll();
+      }
+      showToast(editId ? 'Lift updated' : 'Lift logged!');
+    }
+
+    async function saveRun(data, editId = null) {
+      if (useCloud && currentUser) {
+        const runsCol = collection(db, 'artifacts', appId, 'public', 'data', 'runs');
+        if (editId) {
+          await updateDoc(doc(runsCol, editId), data);
+        } else {
+          await addDoc(runsCol, data);
+        }
+      } else {
+        if (editId) {
+          state.runs = state.runs.map(r => r.id === editId ? { ...r, ...data } : r);
+        } else {
+          state.runs.push({ id: `local-r-${Date.now()}`, ...data });
+        }
+        renderAll();
+      }
+      showToast(editId ? 'Run updated' : 'Run logged!');
+    }
+
+    async function performDelete(type, id) {
+      if (useCloud && currentUser) {
+        const colName = type === 'lift' ? 'lifts' : 'runs';
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, id));
+      } else {
+        if (type === 'lift') state.lifts = state.lifts.filter(l => l.id !== id);
+        else state.runs = state.runs.filter(r => r.id !== id);
+        renderAll();
+      }
+      showToast('Entry deleted');
+    }
+
+    // ==================== RENDERING ====================
+    function renderHeaderLabels() {
+      const isA = state.activeSlot === 'A';
+      document.getElementById('activeUserName').textContent = isA ? state.names.A : state.names.B;
+      document.getElementById('activeUserDot').className = `w-2.5 h-2.5 rounded-full ${isA ? 'bg-emerald-400' : 'bg-indigo-400'}`;
+      document.getElementById('filterUserA').querySelector('span:last-child').textContent = state.names.A;
+      document.getElementById('filterUserB').querySelector('span:last-child').textContent = state.names.B;
+      document.getElementById('unitToggleBtn').textContent = state.unit === 'metric' ? 'kg / km' : 'lbs / mi';
+      document.querySelectorAll('.unit-weight-label').forEach(el => el.textContent = state.unit === 'metric' ? 'kg' : 'lbs');
+      document.querySelectorAll('.unit-dist-label').forEach(el => el.textContent = state.unit === 'metric' ? 'km' : 'mi');
+    }
+
+    function renderTabs() {
+      document.querySelectorAll('section[id^="tab-"]').forEach(sec => {
+        sec.classList.toggle('hidden', sec.id !== `tab-${state.activeTab}`);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = `tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2 ${
+          active ? 'bg-zinc-800 text-white shadow' : 'text-zinc-400 hover:text-zinc-200'
+        }`;
+      });
+      document.querySelectorAll('.tab-btn-mobile').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = `tab-btn-mobile flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-[11px] font-medium transition ${
+          active ? 'text-emerald-400 bg-emerald-500/10' : 'text-zinc-400'
+        }`;
+      });
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const f = btn.dataset.filter;
+        const mapVal = f === 'Alex' ? 'A' : f === 'Sam' ? 'B' : 'All';
+        const active = state.filterUser === mapVal;
+        btn.className = `filter-btn px-3 py-1 rounded-lg text-xs font-medium transition flex items-center gap-1.5 ${
+          active ? 'bg-zinc-800 text-white shadow' : 'text-zinc-400 hover:text-zinc-200'
+        }`;
+      });
+    }
+
+    function renderDashboard() {
+      const lifts = filteredLifts();
+      const runs = filteredRuns();
+
+      const totalEntries = lifts.length + runs.length;
+      const totalVolumeKg = lifts.reduce((sum, l) => sum + (Number(l.weightKg) * Number(l.reps) * Number(l.sets)), 0);
+      const totalDistKm = runs.reduce((sum, r) => sum + Number(r.distanceKm), 0);
+
+      // Compute weekly streak
+      const weekKeys = new Set();
+      [...lifts, ...runs].forEach(item => {
+        if (!item.date) return;
+        const d = new Date(item.date + 'T12:00:00');
+        const jan1 = new Date(d.getFullYear(), 0, 1);
+        const week = Math.ceil((((d - jan1) / 86400000) + jan1.getDay() + 1) / 7);
+        weekKeys.add(`${d.getFullYear()}-W${week}`);
+      });
+
+      document.getElementById('statTotalWorkouts').textContent = totalEntries;
+      const volDisplay = state.unit === 'metric' ? totalVolumeKg : totalVolumeKg * KG_TO_LBS;
+      document.getElementById('statTotalVolume').textContent = Math.round(volDisplay).toLocaleString();
+      document.getElementById('statVolumeUnit').textContent = `${state.unit === 'metric' ? 'kg' : 'lbs'} lifted`;
+      const distDisplay = state.unit === 'metric' ? totalDistKm : totalDistKm * KM_TO_MI;
+      document.getElementById('statTotalDistance').textContent = distDisplay.toFixed(1);
+      document.getElementById('statDistanceUnit').textContent = `${state.unit === 'metric' ? 'km' : 'mi'} total`;
+      document.getElementById('statStreak').textContent = `${weekKeys.size} wk${weekKeys.size === 1 ? '' : 's'}`;
+
+      renderChart(lifts);
+      renderRecentFeed(lifts, runs);
+    }
+
+    function renderChart(lifts) {
+      const select = document.getElementById('chartExerciseSelect');
+      const exercises = [...new Set(lifts.map(l => l.exercise.trim()))].sort();
+      const prevVal = select.value;
+      select.innerHTML = exercises.length
+        ? exercises.map(ex => `<option value="${escapeHtml(ex)}">${escapeHtml(ex)}</option>`).join('')
+        : `<option value="">No lifts yet</option>`;
+      if (prevVal && exercises.includes(prevVal)) select.value = prevVal;
+
+      const selectedEx = select.value;
+      const points = lifts
+        .filter(l => l.exercise.trim() === selectedEx)
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      const emptyOverlay = document.getElementById('chartEmptyState');
+      if (!points.length) {
+        emptyOverlay.classList.remove('hidden');
+        if (state.chartInstance) {
+          state.chartInstance.destroy();
+          state.chartInstance = null;
+        }
+        return;
+      }
+      emptyOverlay.classList.add('hidden');
+
+      const labels = points.map(p => p.date);
+      const factor = state.unit === 'metric' ? 1 : KG_TO_LBS;
+      const data1RM = points.map(p => Number((est1RM(Number(p.weightKg), Number(p.reps)) * factor).toFixed(1)));
+      const dataWeight = points.map(p => Number((Number(p.weightKg) * factor).toFixed(1)));
+
+      const ctx = document.getElementById('progressChart').getContext('2d');
+      if (state.chartInstance) state.chartInstance.destroy();
+
+      state.chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: `Est. 1RM (${state.unit === 'metric' ? 'kg' : 'lbs'})`,
+              data: data1RM,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.12)',
+              fill: true,
+              tension: 0.35,
+              pointRadius: 4,
+              pointBackgroundColor: '#10b981',
+              borderWidth: 2.5
+            },
+            {
+              label: `Logged Weight (${state.unit === 'metric' ? 'kg' : 'lbs'})`,
+              data: dataWeight,
+              borderColor: '#6366f1',
+              backgroundColor: 'transparent',
+              borderDash: [5, 5],
+              tension: 0.35,
+              pointRadius: 3.5,
+              pointBackgroundColor: '#6366f1',
+              borderWidth: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#a1a1aa', boxWidth: 12, font: { size: 12 } } }
+          },
+          scales: {
+            x: { ticks: { color: '#71717a', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+            y: { ticks: { color: '#71717a', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.06)' } }
+          }
+        }
+      });
+    }
+
+    function renderRecentFeed(lifts, runs) {
+      const feed = [
+        ...lifts.map(l => ({ ...l, _type: 'lift' })),
+        ...runs.map(r => ({ ...r, _type: 'run' }))
+      ].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 6);
+
+      const container = document.getElementById('recentActivityList');
+      if (!feed.length) {
+        container.innerHTML = `<p class="text-sm text-zinc-500 text-center py-6">No workouts or runs logged yet — add your first lift or run above!</p>`;
+        return;
+      }
+
+      container.innerHTML = feed.map(item => {
+        if (item._type === 'lift') {
+          return `<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-zinc-950/70 border border-zinc-800/80">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
+                <i data-lucide="dumbbell" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-semibold text-white truncate">${escapeHtml(item.exercise)}</span>
+                  ${getUserBadge(item.userSlot)}
+                </div>
+                <p class="text-xs text-zinc-400">${item.sets} sets × ${item.reps} reps @ <strong class="text-zinc-200">${formatWeight(item.weightKg)}</strong></p>
+              </div>
+            </div>
+            <span class="text-[11px] text-zinc-500 shrink-0">${item.date}</span>
+          </div>`;
+        } else {
+          return `<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-zinc-950/70 border border-zinc-800/80">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center shrink-0">
+                <i data-lucide="footprints" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-semibold text-white">${formatDist(item.distanceKm)} Run</span>
+                  ${getUserBadge(item.userSlot)}
+                </div>
+                <p class="text-xs text-zinc-400">${formatDuration(item.durationSec)} · <strong class="text-indigo-300">${formatPace(item.distanceKm, item.durationSec)}</strong></p>
+              </div>
+            </div>
+            <span class="text-[11px] text-zinc-500 shrink-0">${item.date}</span>
+          </div>`;
+        }
+      }).join('');
+    }
+
+    function renderLiftsList() {
+      const search = document.getElementById('liftSearch').value.trim().toLowerCase();
+      const prSet = computePRIds();
+      const list = filteredLifts().filter(l =>
+        !search || l.exercise.toLowerCase().includes(search) || (l.notes || '').toLowerCase().includes(search)
+      );
+      const container = document.getElementById('liftsList');
+      if (!list.length) {
+        container.innerHTML = `<p class="text-sm text-zinc-500 text-center py-6">No matching lift entries.</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(l => {
+        const isPR = prSet.has(l.id);
+        return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-zinc-950/80 border border-zinc-800 hover:border-zinc-700 transition">
+          <div class="space-y-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-semibold text-white">${escapeHtml(l.exercise)}</span>
+              ${getUserBadge(l.userSlot)}
+              ${isPR ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">🏆 PR</span>` : ''}
+            </div>
+            <p class="text-xs text-zinc-300">
+              ${l.sets} × ${l.reps} @ <strong class="text-emerald-300">${formatWeight(l.weightKg)}</strong>
+              <span class="text-zinc-500 ml-2">Est. 1RM: ${formatWeight(est1RM(Number(l.weightKg), Number(l.reps)))}</span>
+            </p>
+            ${l.notes ? `<p class="text-[11px] text-zinc-400 italic">"${escapeHtml(l.notes)}"</p>` : ''}
+          </div>
+          <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+            <span class="text-xs text-zinc-500 mr-1">${l.date}</span>
+            <button data-edit-lift="${l.id}" class="p-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition" title="Edit">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+            <button data-del-lift="${l.id}" class="p-2 rounded-lg bg-zinc-800 hover:bg-red-500/20 text-zinc-300 hover:text-red-400 transition" title="Delete">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+
+      container.querySelectorAll('[data-edit-lift]').forEach(btn => {
+        btn.onclick = () => startEditLift(btn.dataset.editLift);
+      });
+      container.querySelectorAll('[data-del-lift]').forEach(btn => {
+        btn.onclick = () => openDeleteModal('lift', btn.dataset.delLift);
+      });
+    }
+
+    function renderRunsList() {
+      const list = filteredRuns();
+      const container = document.getElementById('runsList');
+      if (!list.length) {
+        container.innerHTML = `<p class="text-sm text-zinc-500 text-center py-6">No runs logged yet. Log your first long run above!</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(r => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-zinc-950/80 border border-zinc-800 hover:border-zinc-700 transition">
+          <div class="space-y-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-semibold text-white">${formatDist(r.distanceKm)}</span>
+              ${getUserBadge(r.userSlot)}
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                ${formatPace(r.distanceKm, r.durationSec)}
+              </span>
+            </div>
+            <p class="text-xs text-zinc-300">Duration: <strong>${formatDuration(r.durationSec)}</strong></p>
+            ${r.notes ? `<p class="text-[11px] text-zinc-400 italic">"${escapeHtml(r.notes)}"</p>` : ''}
+          </div>
+          <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+            <span class="text-xs text-zinc-500 mr-1">${r.date}</span>
+            <button data-edit-run="${r.id}" class="p-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition" title="Edit">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+            <button data-del-run="${r.id}" class="p-2 rounded-lg bg-zinc-800 hover:bg-red-500/20 text-zinc-300 hover:text-red-400 transition" title="Delete">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-edit-run]').forEach(btn => {
+        btn.onclick = () => startEditRun(btn.dataset.editRun);
+      });
+      container.querySelectorAll('[data-del-run]').forEach(btn => {
+        btn.onclick = () => openDeleteModal('run', btn.dataset.delRun);
+      });
+    }
+
+    function renderAll() {
+      renderHeaderLabels();
+      renderTabs();
+      renderDashboard();
+      renderLiftsList();
+      renderRunsList();
+      lucide.createIcons();
+    }
+
+    // ==================== EDIT HELPERS ====================
+    function startEditLift(id) {
+      const l = state.lifts.find(x => x.id === id);
+      if (!l) return;
+      state.editingLiftId = id;
+      document.getElementById('liftExercise').value = l.exercise;
+      const w = state.unit === 'metric' ? l.weightKg : Number((l.weightKg * KG_TO_LBS).toFixed(1));
+      document.getElementById('liftWeight').value = w;
+      document.getElementById('liftReps').value = l.reps;
+      document.getElementById('liftSets').value = l.sets;
+      document.getElementById('liftDate').value = l.date;
+      document.getElementById('liftNotes').value = l.notes || '';
+      document.getElementById('liftFormTitle').innerHTML = `<i data-lucide="pencil" class="w-5 h-5 text-amber-400"></i> Editing Lift`;
+      document.getElementById('liftSubmitBtn').textContent = 'Update Lift';
+      document.getElementById('cancelLiftEditBtn').classList.remove('hidden');
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetLiftForm() {
+      state.editingLiftId = null;
+      document.getElementById('liftForm').reset();
+      document.getElementById('liftDate').value = todayISO();
+      document.getElementById('liftSets').value = 3;
+      document.getElementById('liftFormTitle').innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-emerald-400"></i> Log Weight Set`;
+      document.getElementById('liftSubmitBtn').innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> Save Lift`;
+      document.getElementById('cancelLiftEditBtn').classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    function startEditRun(id) {
+      const r = state.runs.find(x => x.id === id);
+      if (!r) return;
+      state.editingRunId = id;
+      const dist = state.unit === 'metric' ? r.distanceKm : Number((r.distanceKm * KM_TO_MI).toFixed(2));
+      document.getElementById('runDate').value = r.date;
+      document.getElementById('runDistance').value = dist;
+      document.getElementById('runDuration').value = formatDuration(r.durationSec);
+      document.getElementById('runNotes').value = r.notes || '';
+      document.getElementById('runFormTitle').innerHTML = `<i data-lucide="pencil" class="w-5 h-5 text-amber-400"></i> Editing Run`;
+      document.getElementById('runSubmitBtn').textContent = 'Update Run';
+      document.getElementById('cancelRunEditBtn').classList.remove('hidden');
+      updateLivePace();
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetRunForm() {
+      state.editingRunId = null;
+      document.getElementById('runForm').reset();
+      document.getElementById('runDate').value = todayISO();
+      document.getElementById('livePacePreview').textContent = `--:-- /${state.unit === 'metric' ? 'km' : 'mi'}`;
+      document.getElementById('runFormTitle').innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-indigo-400"></i> Log Long Run`;
+      document.getElementById('runSubmitBtn').innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> Save Run`;
+      document.getElementById('cancelRunEditBtn').classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    function updateLivePace() {
+      const d = parseFloat(document.getElementById('runDistance').value);
+      const dur = parseDurationToSec(document.getElementById('runDuration').value);
+      const el = document.getElementById('livePacePreview');
+      if (!d || !dur) {
+        el.textContent = `--:-- /${state.unit === 'metric' ? 'km' : 'mi'}`;
+        return;
+      }
+      const km = state.unit === 'metric' ? d : d / KM_TO_MI;
+      el.textContent = formatPace(km, dur);
+    }
+
+    function openDeleteModal(type, id) {
+      state.pendingDelete = { type, id };
+      document.getElementById('deleteModal').classList.remove('hidden');
+    }
+
+    // ==================== EXPORT HELPERS ====================
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      document.getElementById('exportModal').classList.add('hidden');
+      showToast(`Exported ${filename}`);
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    document.getElementById('liftDate').value = todayISO();
+    document.getElementById('runDate').value = todayISO();
+
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        renderTabs();
+        if (state.activeTab === 'dashboard') renderDashboard();
+        lucide.createIcons();
+      });
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.filter;
+        state.filterUser = f === 'Alex' ? 'A' : f === 'Sam' ? 'B' : 'All';
+        renderAll();
+      });
+    });
+
+    document.getElementById('userSwitchBtn').addEventListener('click', () => {
+      state.activeSlot = state.activeSlot === 'A' ? 'B' : 'A';
+      renderHeaderLabels();
+      showToast(`Logging as ${state.activeSlot === 'A' ? state.names.A : state.names.B}`);
+    });
+
+    document.getElementById('unitToggleBtn').addEventListener('click', () => {
+      state.unit = state.unit === 'metric' ? 'imperial' : 'metric';
+      renderAll();
+      updateLivePace();
+    });
+
+    document.getElementById('chartExerciseSelect').addEventListener('change', () => renderChart(filteredLifts()));
+    document.getElementById('liftSearch').addEventListener('input', () => { renderLiftsList(); lucide.createIcons(); });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('liftExercise').value = btn.textContent.trim();
+      });
+    });
+
+    document.getElementById('liftForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const inputWeight = parseFloat(document.getElementById('liftWeight').value);
+      const weightKg = state.unit === 'metric' ? inputWeight : inputWeight / KG_TO_LBS;
+      const data = {
+        exercise: document.getElementById('liftExercise').value.trim(),
+        weightKg: Number(weightKg.toFixed(2)),
+        reps: parseInt(document.getElementById('liftReps').value, 10),
+        sets: parseInt(document.getElementById('liftSets').value, 10),
+        date: document.getElementById('liftDate').value,
+        notes: document.getElementById('liftNotes').value.trim(),
+        userSlot: state.editingLiftId
+          ? (state.lifts.find(l => l.id === state.editingLiftId)?.userSlot || state.activeSlot)
+          : state.activeSlot
+      };
+      await saveLift(data, state.editingLiftId);
+      resetLiftForm();
+    });
+
+    document.getElementById('cancelLiftEditBtn').addEventListener('click', resetLiftForm);
+
+    document.getElementById('runDistance').addEventListener('input', updateLivePace);
+    document.getElementById('runDuration').addEventListener('input', updateLivePace);
+
+    document.getElementById('runForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const durSec = parseDurationToSec(document.getElementById('runDuration').value);
+      if (!durSec || durSec <= 0) {
+        showToast('Use mm:ss or hh:mm:ss for duration', true);
+        return;
+      }
+      const inputDist = parseFloat(document.getElementById('runDistance').value);
+      const distanceKm = state.unit === 'metric' ? inputDist : inputDist / KM_TO_MI;
+      const data = {
+        date: document.getElementById('runDate').value,
+        distanceKm: Number(distanceKm.toFixed(2)),
+        durationSec: durSec,
+        notes: document.getElementById('runNotes').value.trim(),
+        userSlot: state.editingRunId
+          ? (state.runs.find(r => r.id === state.editingRunId)?.userSlot || state.activeSlot)
+          : state.activeSlot
+      };
+      await saveRun(data, state.editingRunId);
+      resetRunForm();
+    });
+
+    document.getElementById('cancelRunEditBtn').addEventListener('click', resetRunForm);
+
+    // Names Modal
+    document.getElementById('editNamesBtn').addEventListener('click', () => {
+      document.getElementById('inputNameA').value = state.names.A;
+      document.getElementById('inputNameB').value = state.names.B;
+      document.getElementById('namesModal').classList.remove('hidden');
+    });
+    document.getElementById('closeNamesModal').addEventListener('click', () => {
+      document.getElementById('namesModal').classList.add('hidden');
+    });
+    document.getElementById('saveNamesBtn').addEventListener('click', async () => {
+      const nameA = document.getElementById('inputNameA').value.trim() || 'Alex';
+      const nameB = document.getElementById('inputNameB').value.trim() || 'Sam';
+      state.names = { A: nameA, B: nameB };
+      if (useCloud && currentUser) {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'shared'), { nameA, nameB }, { merge: true });
+      }
+      document.getElementById('namesModal').classList.add('hidden');
+      renderAll();
+      showToast('Names updated');
+    });
+
+    // Delete Modal
+    document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
+      state.pendingDelete = null;
+      document.getElementById('deleteModal').classList.add('hidden');
+    });
+    document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+      if (state.pendingDelete) {
+        await performDelete(state.pendingDelete.type, state.pendingDelete.id);
+        state.pendingDelete = null;
+      }
+      document.getElementById('deleteModal').classList.add('hidden');
+    });
+
+    // Export Modal
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      document.getElementById('exportModal').classList.remove('hidden');
+    });
+    document.getElementById('closeExportModal').addEventListener('click', () => {
+      document.getElementById('exportModal').classList.add('hidden');
+    });
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const payload = JSON.stringify({ names: state.names, lifts: state.lifts, runs: state.runs }, null, 2);
+      triggerDownload(`ballstrack-backup-${todayISO()}.json`, payload, 'application/json');
+    });
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const rows = ['Type,Date,User,Exercise_or_Run,Weight_kg,Reps,Sets,Distance_km,Duration_sec,Notes'];
+      state.lifts.forEach(l => {
+        const user = l.userSlot === 'A' ? state.names.A : state.names.B;
+        rows.push(`Lift,${l.date},"${user}","${l.exercise}",${l.weightKg},${l.reps},${l.sets},,,"${(l.notes || '').replace(/"/g, '""')}"`);
+      });
+      state.runs.forEach(r => {
+        const user = r.userSlot === 'A' ? state.names.A : state.names.B;
+        rows.push(`Run,${r.date},"${user}",Run,,,,${r.distanceKm},${r.durationSec},"${(r.notes || '').replace(/"/g, '""')}"`);
+      });
+      triggerDownload(`ballstrack-backup-${todayISO()}.csv`, rows.join('\n'), 'text/csv');
+    });
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const rows = ['Type,Date,User,Exercise_or_Run,Weight_kg,Reps,Sets,Distance_km,Duration_sec,Notes'];
+      state.lifts.forEach(l => {
+        const user = l.userSlot === 'A' ? state.names.A : state.names.B;
+        rows.push(`Lift,${l.date},"${user}","${l.exercise}",${l.weightKg},${l.reps},${l.sets},,,"${(l.notes || '').replace(/"/g, '""')}"`);
+      });
+      state.runs.forEach(r => {
+        const user = r.userSlot === 'A' ? state.names.A : state.names.B;
+        rows.push(`Run,${r.date},"${user}",Run,,,,${r.distanceKm},${r.durationSec},"${(r.notes || '').replace(/"/g, '""')}"`);
+      });
+      triggerDownload(`irontrack-backup-${todayISO()}.csv`, rows.join('\n'), 'text/csv');
+    });
+
+    // Start app
+    initCloud();
+  </script>
+</body>
+</html>
