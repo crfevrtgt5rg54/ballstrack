@@ -81,9 +81,9 @@
           <i data-lucide="repeat" class="w-3.5 h-3.5 text-zinc-400"></i>
         </button>
 
-        <button id="unitToggleBtn" title="Toggle kg/km vs lbs/mi"
+        <button id="unitToggleBtn" title="Toggle kg vs lbs"
           class="px-2.5 py-1.5 rounded-xl bg-zinc-900 border border-zinc-700/80 hover:border-zinc-500 transition text-xs font-semibold text-zinc-200">
-          kg / km
+          kg
         </button>
 
         <button id="exportBtn" title="Export / Backup Data"
@@ -101,9 +101,6 @@
         </button>
         <button data-tab="weights" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2">
           <i data-lucide="dumbbell" class="w-4 h-4"></i> Weight Tracker
-        </button>
-        <button data-tab="runs" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2">
-          <i data-lucide="footprints" class="w-4 h-4"></i> Long Runs
         </button>
       </nav>
     </div>
@@ -130,14 +127,14 @@
 
     <!-- ==================== DASHBOARD TAB ==================== -->
     <section id="tab-dashboard" class="space-y-6">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5">
           <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2">
             <span>Total Entries</span>
             <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>
           </div>
           <p id="statTotalWorkouts" class="text-2xl sm:text-3xl font-bold text-white">0</p>
-          <p class="text-[11px] text-zinc-500 mt-1">Weights + Runs logged</p>
+          <p class="text-[11px] text-zinc-500 mt-1">Weights logged</p>
         </div>
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5">
           <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2">
@@ -146,14 +143,6 @@
           </div>
           <p id="statTotalVolume" class="text-2xl sm:text-3xl font-bold text-white">0</p>
           <p id="statVolumeUnit" class="text-[11px] text-zinc-500 mt-1">kg lifted</p>
-        </div>
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5">
-          <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2">
-            <span>Run Distance</span>
-            <i data-lucide="route" class="w-4 h-4 text-indigo-400"></i>
-          </div>
-          <p id="statTotalDistance" class="text-2xl sm:text-3xl font-bold text-white">0</p>
-          <p id="statDistanceUnit" class="text-[11px] text-zinc-500 mt-1">km total</p>
         </div>
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5">
           <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2">
@@ -170,7 +159,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <h2 class="text-base sm:text-lg font-semibold text-white">Strength Progression</h2>
-            <p class="text-xs text-zinc-400">Estimated 1RM (Epley) &amp; top weight over time</p>
+            <p class="text-xs text-zinc-400">Estimated 1RM (Epley) &amp; set weight over time</p>
           </div>
           <select id="chartExerciseSelect"
             class="bg-zinc-950 border border-zinc-700 text-zinc-100 text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500">
@@ -269,58 +258,6 @@
       </div>
     </section>
 
-    <!-- ==================== LONG RUNS TAB ==================== -->
-    <section id="tab-runs" class="hidden space-y-6">
-      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6">
-        <div class="flex items-center justify-between mb-4">
-          <h2 id="runFormTitle" class="text-base sm:text-lg font-semibold text-white flex items-center gap-2">
-            <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-400"></i> Log Long Run
-          </h2>
-          <button id="cancelRunEditBtn" class="hidden text-xs text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-zinc-800">
-            Cancel Edit
-          </button>
-        </div>
-
-        <form id="runForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1">Date</label>
-            <input id="runDate" type="date" required
-              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1">Distance (<span class="unit-dist-label">km</span>)</label>
-            <input id="runDistance" type="number" step="0.01" min="0.01" required placeholder="10.0"
-              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1">Duration (mm:ss or hh:mm:ss)</label>
-            <input id="runDuration" type="text" required placeholder="52:30"
-              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div class="lg:col-span-3">
-            <label class="block text-xs text-zinc-400 mb-1">Route / Notes (optional)</label>
-            <input id="runNotes" type="text" placeholder="e.g. Park loop, easy Zone 2 pace"
-              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div class="sm:col-span-2 lg:col-span-4 flex items-center gap-2 text-xs text-zinc-400">
-            <span>Estimated Pace:</span>
-            <span id="livePacePreview" class="font-semibold text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-lg">--:-- /km</span>
-          </div>
-          <div class="sm:col-span-2 lg:col-span-2">
-            <button type="submit" id="runSubmitBtn"
-              class="w-full bg-indigo-500 hover:bg-indigo-400 active:scale-[0.98] text-white font-semibold rounded-xl px-4 py-2.5 text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20">
-              <i data-lucide="save" class="w-4 h-4"></i> Save Run
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6">
-        <h3 class="text-base font-semibold text-white mb-4">Run History</h3>
-        <div id="runsList" class="space-y-2.5"></div>
-      </div>
-    </section>
-
   </main>
 
   <!-- Mobile Bottom Navigation -->
@@ -330,9 +267,6 @@
     </button>
     <button data-tab="weights" class="tab-btn-mobile flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-[11px] font-medium transition">
       <i data-lucide="dumbbell" class="w-5 h-5"></i> Weights
-    </button>
-    <button data-tab="runs" class="tab-btn-mobile flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-[11px] font-medium transition">
-      <i data-lucide="footprints" class="w-5 h-5"></i> Runs
     </button>
   </nav>
 
@@ -368,7 +302,7 @@
         <h3 class="text-base font-semibold text-white">Backup &amp; Export Data</h3>
         <button id="closeExportModal" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <p class="text-xs text-zinc-400">Download all logged weights and long runs to keep a permanent backup.</p>
+      <p class="text-xs text-zinc-400">Download all logged weights to keep a permanent backup.</p>
       <div class="grid grid-cols-2 gap-3">
         <button id="exportJsonBtn" class="px-4 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-sm font-medium text-white transition flex flex-col items-center gap-1">
           <i data-lucide="file-json" class="w-5 h-5 text-emerald-400"></i> Export JSON
@@ -426,11 +360,9 @@
     const db = getDatabase(app);
 
     const liftsRef = ref(db, "ballstrack/lifts");
-    const runsRef = ref(db, "ballstrack/runs");
     const settingsRef = ref(db, "ballstrack/settings");
 
     const KG_TO_LBS = 2.20462262;
-    const KM_TO_MI = 0.62137119;
 
     const state = {
       activeTab: 'dashboard',
@@ -439,10 +371,8 @@
       activeSlot: localStorage.getItem('ballstrack_slot') || 'A',
       filterUser: 'All',
       lifts: [],
-      runs: [],
       editingLiftId: null,
-      editingRunId: null,
-      pendingDelete: null,
+      pendingDeleteId: null,
       chartInstance: null
     };
 
@@ -469,47 +399,9 @@
       return state.unit === 'metric' ? n : n / KG_TO_LBS;
     }
 
-    function toKm(val) {
-      const n = Number(val);
-      return state.unit === 'metric' ? n : n / KM_TO_MI;
-    }
-
     function formatWeight(kg) {
       const val = state.unit === 'metric' ? Number(kg) : Number(kg) * KG_TO_LBS;
       return `${Number(val.toFixed(1))} ${state.unit === 'metric' ? 'kg' : 'lbs'}`;
-    }
-
-    function formatDist(km) {
-      const val = state.unit === 'metric' ? Number(km) : Number(km) * KM_TO_MI;
-      return `${Number(val.toFixed(2))} ${state.unit === 'metric' ? 'km' : 'mi'}`;
-    }
-
-    function parseDurationToSec(str) {
-      const parts = String(str || '').trim().split(':').map(Number);
-      if (!parts.length || parts.some(isNaN)) return null;
-      if (parts.length === 2) return parts[0] * 60 + parts[1];
-      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-      return null;
-    }
-
-    function formatDuration(sec) {
-      const sTotal = Math.max(0, Math.round(Number(sec) || 0));
-      const h = Math.floor(sTotal / 3600);
-      const m = Math.floor((sTotal % 3600) / 60);
-      const s = sTotal % 60;
-      const mm = String(m).padStart(2, '0');
-      const ss = String(s).padStart(2, '0');
-      return h > 0 ? `${h}:${mm}:${ss}` : `${m}:${ss}`;
-    }
-
-    function formatPace(distanceKm, durationSec) {
-      if (!distanceKm || !durationSec) return `--:-- /${state.unit === 'metric' ? 'km' : 'mi'}`;
-      const dist = state.unit === 'metric' ? Number(distanceKm) : Number(distanceKm) * KM_TO_MI;
-      if (dist <= 0) return `--:-- /${state.unit === 'metric' ? 'km' : 'mi'}`;
-      const secPerUnit = Number(durationSec) / dist;
-      const m = Math.floor(secPerUnit / 60);
-      const s = Math.round(secPerUnit % 60);
-      return `${m}:${String(s).padStart(2, '0')} /${state.unit === 'metric' ? 'km' : 'mi'}`;
     }
 
     function est1RM(weightKg, reps) {
@@ -556,23 +448,14 @@
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     }
 
-    function filteredRuns() {
-      return state.runs
-        .filter(r => state.filterUser === 'All' || (r.userSlot || 'A') === state.filterUser)
-        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    }
-
     function computeStreakWeeks() {
-      const items = [
-        ...state.lifts.filter(l => state.filterUser === 'All' || (l.userSlot || 'A') === state.filterUser),
-        ...state.runs.filter(r => state.filterUser === 'All' || (r.userSlot || 'A') === state.filterUser)
-      ];
+      const items = state.lifts.filter(l => state.filterUser === 'All' || (l.userSlot || 'A') === state.filterUser);
       if (!items.length) return 0;
 
       const weekKey = (iso) => {
         const d = new Date(iso + 'T00:00:00');
         if (isNaN(d)) return null;
-        const day = (d.getDay() + 6) % 7; // Monday = 0
+        const day = (d.getDay() + 6) % 7;
         const monday = new Date(d);
         monday.setDate(d.getDate() - day);
         return monday.toISOString().split('T')[0];
@@ -613,16 +496,6 @@
       renderAll();
     }, (err) => {
       console.error('Lifts sync error:', err);
-      setSyncBadge('Sync error', 'bg-red-400');
-    });
-
-    onValue(runsRef, (snap) => {
-      setSyncBadge('Live synced', 'bg-emerald-400');
-      const val = snap.val() || {};
-      state.runs = Object.entries(val).map(([id, item]) => ({ id, ...item }));
-      renderAll();
-    }, (err) => {
-      console.error('Runs sync error:', err);
       setSyncBadge('Sync error', 'bg-red-400');
     });
 
@@ -700,105 +573,22 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    async function saveRun(e) {
-      e.preventDefault();
-      const date = document.getElementById('runDate').value;
-      const distInput = Number(document.getElementById('runDistance').value);
-      const durationSec = parseDurationToSec(document.getElementById('runDuration').value);
-      const notes = document.getElementById('runNotes').value.trim();
-
-      if (!date || !(distInput > 0) || !durationSec || durationSec <= 0) {
-        showToast('Enter a valid date, distance, and duration (mm:ss)', true);
-        return;
-      }
-
-      const payload = {
-        date,
-        distanceKm: Number(toKm(distInput).toFixed(4)),
-        durationSec,
-        notes,
-        userSlot: state.editingRunId
-          ? (state.runs.find(r => r.id === state.editingRunId)?.userSlot || state.activeSlot)
-          : state.activeSlot
-      };
-
-      try {
-        if (state.editingRunId) {
-          await set(ref(db, `ballstrack/runs/${state.editingRunId}`), payload);
-          showToast('Run updated');
-          resetRunForm();
-        } else {
-          await set(push(runsRef), payload);
-          showToast('Run logged');
-          document.getElementById('runDistance').value = '';
-          document.getElementById('runDuration').value = '';
-          document.getElementById('runNotes').value = '';
-          updateLivePacePreview();
-        }
-      } catch (err) {
-        console.error(err);
-        showToast('Failed to save run', true);
-      }
-    }
-
-    function resetRunForm() {
-      state.editingRunId = null;
-      document.getElementById('runFormTitle').innerHTML = '<i data-lucide="plus-circle" class="w-5 h-5 text-indigo-400"></i> Log Long Run';
-      document.getElementById('runSubmitBtn').innerHTML = '<i data-lucide="save" class="w-4 h-4"></i> Save Run';
-      document.getElementById('cancelRunEditBtn').classList.add('hidden');
-      document.getElementById('runForm').reset();
-      document.getElementById('runDate').value = todayISO();
-      updateLivePacePreview();
-      lucide.createIcons();
-    }
-
-    function startEditRun(id) {
-      const run = state.runs.find(r => r.id === id);
-      if (!run) return;
-      state.editingRunId = id;
-      switchTab('runs');
-      document.getElementById('runFormTitle').innerHTML = '<i data-lucide="pencil" class="w-5 h-5 text-indigo-400"></i> Edit Long Run';
-      document.getElementById('runSubmitBtn').innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> Update Run';
-      document.getElementById('cancelRunEditBtn').classList.remove('hidden');
-      document.getElementById('runDate').value = run.date || todayISO();
-      const displayDist = state.unit === 'metric' ? Number(run.distanceKm) : Number(run.distanceKm) * KM_TO_MI;
-      document.getElementById('runDistance').value = Number(displayDist.toFixed(2));
-      document.getElementById('runDuration').value = formatDuration(run.durationSec);
-      document.getElementById('runNotes').value = run.notes || '';
-      updateLivePacePreview();
-      lucide.createIcons();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function openDeleteModal(type, id) {
-      state.pendingDelete = { type, id };
+    function openDeleteModal(id) {
+      state.pendingDeleteId = id;
       document.getElementById('deleteModal').classList.remove('hidden');
     }
 
     async function confirmDelete() {
-      if (!state.pendingDelete) return;
-      const { type, id } = state.pendingDelete;
+      if (!state.pendingDeleteId) return;
       try {
-        const path = type === 'lift' ? `ballstrack/lifts/${id}` : `ballstrack/runs/${id}`;
-        await remove(ref(db, path));
+        await remove(ref(db, `ballstrack/lifts/${state.pendingDeleteId}`));
         showToast('Entry deleted');
       } catch (err) {
         console.error(err);
         showToast('Could not delete entry', true);
       } finally {
-        state.pendingDelete = null;
+        state.pendingDeleteId = null;
         document.getElementById('deleteModal').classList.add('hidden');
-      }
-    }
-
-    function updateLivePacePreview() {
-      const distVal = Number(document.getElementById('runDistance').value);
-      const secVal = parseDurationToSec(document.getElementById('runDuration').value);
-      const preview = document.getElementById('livePacePreview');
-      if (distVal > 0 && secVal && secVal > 0) {
-        preview.textContent = formatPace(toKm(distVal), secVal);
-      } else {
-        preview.textContent = `--:-- /${state.unit === 'metric' ? 'km' : 'mi'}`;
       }
     }
 
@@ -810,17 +600,11 @@
       document.getElementById('filterLabelA').textContent = state.names.A;
       document.getElementById('filterLabelB').textContent = state.names.B;
 
-      const unitLabel = state.unit === 'metric' ? 'kg / km' : 'lbs / mi';
-      document.getElementById('unitToggleBtn').textContent = unitLabel;
+      document.getElementById('unitToggleBtn').textContent = state.unit === 'metric' ? 'kg' : 'lbs';
       document.querySelectorAll('.unit-weight-label').forEach(el => {
         el.textContent = state.unit === 'metric' ? 'kg' : 'lbs';
       });
-      document.querySelectorAll('.unit-dist-label').forEach(el => {
-        el.textContent = state.unit === 'metric' ? 'km' : 'mi';
-      });
       document.getElementById('statVolumeUnit').textContent = `${state.unit === 'metric' ? 'kg' : 'lbs'} lifted`;
-      document.getElementById('statDistanceUnit').textContent = `${state.unit === 'metric' ? 'km' : 'mi'} total`;
-      updateLivePacePreview();
     }
 
     function renderFilterButtons() {
@@ -834,18 +618,12 @@
 
     function renderStats() {
       const lifts = filteredLifts();
-      const runs = filteredRuns();
-      const totalEntries = lifts.length + runs.length;
-
       const totalVolumeKg = lifts.reduce((sum, l) => sum + (Number(l.weightKg) || 0) * (Number(l.reps) || 0) * (Number(l.sets) || 1), 0);
-      const totalDistKm = runs.reduce((sum, r) => sum + (Number(r.distanceKm) || 0), 0);
       const streak = computeStreakWeeks();
 
-      document.getElementById('statTotalWorkouts').textContent = totalEntries;
+      document.getElementById('statTotalWorkouts').textContent = lifts.length;
       const volDisplay = state.unit === 'metric' ? totalVolumeKg : totalVolumeKg * KG_TO_LBS;
       document.getElementById('statTotalVolume').textContent = Math.round(volDisplay).toLocaleString();
-      const distDisplay = state.unit === 'metric' ? totalDistKm : totalDistKm * KM_TO_MI;
-      document.getElementById('statTotalDistance').textContent = Number(distDisplay.toFixed(1)).toLocaleString();
       document.getElementById('statStreak').textContent = `${streak} ${streak === 1 ? 'wk' : 'wks'}`;
     }
 
@@ -875,10 +653,16 @@
       const matching = lifts.filter(l => l.exercise === chosenEx);
       const labels = matching.map(m => m.date);
       const factor = state.unit === 'metric' ? 1 : KG_TO_LBS;
+      const unitLabel = state.unit === 'metric' ? 'kg' : 'lbs';
       const est1RMSeries = matching.map(m => Number((est1RM(Number(m.weightKg), Number(m.reps)) * factor).toFixed(1)));
       const topWeightSeries = matching.map(m => Number((Number(m.weightKg) * factor).toFixed(1)));
 
-      const ctx = document.getElementById('progressChart').getContext('2d');
+      const canvas = document.getElementById('progressChart');
+      const ctx = canvas.getContext('2d');
+      const gradient = ctx.createLinearGradient(0, 0, 0, canvas.clientHeight || 260);
+      gradient.addColorStop(0, 'rgba(52, 211, 153, 0.30)');
+      gradient.addColorStop(1, 'rgba(52, 211, 153, 0.0)');
+
       if (state.chartInstance) state.chartInstance.destroy();
 
       state.chartInstance = new Chart(ctx, {
@@ -887,34 +671,83 @@
           labels,
           datasets: [
             {
-              label: `Est. 1RM (${state.unit === 'metric' ? 'kg' : 'lbs'})`,
+              label: `Est. 1RM (${unitLabel})`,
               data: est1RMSeries,
               borderColor: '#34d399',
-              backgroundColor: 'rgba(52, 211, 153, 0.15)',
-              tension: 0.3,
+              backgroundColor: gradient,
+              borderWidth: 2.5,
+              tension: 0.35,
               fill: true,
-              pointRadius: 4
+              pointRadius: 4,
+              pointHoverRadius: 7,
+              pointBackgroundColor: '#09090b',
+              pointBorderColor: '#34d399',
+              pointBorderWidth: 2
             },
             {
-              label: `Set Weight (${state.unit === 'metric' ? 'kg' : 'lbs'})`,
+              label: `Set Weight (${unitLabel})`,
               data: topWeightSeries,
               borderColor: '#818cf8',
               backgroundColor: 'transparent',
+              borderWidth: 2,
               borderDash: [5, 5],
-              tension: 0.3,
-              pointRadius: 3
+              tension: 0.35,
+              pointRadius: 3.5,
+              pointHoverRadius: 6,
+              pointBackgroundColor: '#09090b',
+              pointBorderColor: '#818cf8',
+              pointBorderWidth: 2
             }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
           plugins: {
-            legend: { labels: { color: '#d4d4d8', font: { size: 11 } } }
+            legend: {
+              labels: {
+                color: '#d4d4d8',
+                font: { size: 12, weight: '500' },
+                usePointStyle: true,
+                boxWidth: 8
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(15, 15, 18, 0.96)',
+              titleColor: '#ffffff',
+              bodyColor: '#e4e4e7',
+              borderColor: 'rgba(255, 255, 255, 0.12)',
+              borderWidth: 1,
+              padding: 12,
+              cornerRadius: 12,
+              callbacks: {
+                afterBody(items) {
+                  const idx = items?.[0]?.dataIndex;
+                  const entry = matching[idx];
+                  if (!entry) return [];
+                  const who = entry.userSlot === 'B' ? state.names.B : state.names.A;
+                  return [`Logged by: ${who} (${entry.sets}×${entry.reps})`];
+                }
+              }
+            }
           },
           scales: {
-            x: { ticks: { color: '#a1a1aa', font: { size: 11 } }, grid: { color: 'rgba(63,63,70,0.3)' } },
-            y: { ticks: { color: '#a1a1aa', font: { size: 11 } }, grid: { color: 'rgba(63,63,70,0.3)' } }
+            x: {
+              ticks: { color: '#a1a1aa', font: { size: 11 } },
+              grid: { color: 'rgba(255,255,255,0.04)' }
+            },
+            y: {
+              ticks: {
+                color: '#a1a1aa',
+                font: { size: 11 },
+                callback: (val) => `${val} ${unitLabel}`
+              },
+              grid: { color: 'rgba(255,255,255,0.06)' }
+            }
           }
         }
       });
@@ -922,52 +755,29 @@
 
     function renderRecentActivity() {
       const container = document.getElementById('recentActivityList');
-      const combined = [
-        ...filteredLifts().map(l => ({ kind: 'lift', date: l.date || '', item: l })),
-        ...filteredRuns().map(r => ({ kind: 'run', date: r.date || '', item: r }))
-      ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+      const items = filteredLifts().slice(0, 8);
 
-      if (!combined.length) {
-        container.innerHTML = `<p class="text-sm text-zinc-500 py-6 text-center">No workouts or runs logged yet — add your first lift or run!</p>`;
+      if (!items.length) {
+        container.innerHTML = `<p class="text-sm text-zinc-500 py-6 text-center">No workouts logged yet — add your first lift!</p>`;
         return;
       }
 
-      container.innerHTML = combined.map(({ kind, item }) => {
-        if (kind === 'lift') {
-          return `
-            <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-zinc-950/80 border border-zinc-800/80">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
-                  <i data-lucide="dumbbell" class="w-4 h-4"></i>
-                </div>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-sm font-semibold text-white truncate">${escapeHtml(item.exercise)}</span>
-                    ${getUserBadge(item.userSlot)}
-                  </div>
-                  <p class="text-xs text-zinc-400">${item.sets}×${item.reps} @ ${formatWeight(item.weightKg)} • ${escapeHtml(item.date)}</p>
-                </div>
-              </div>
-              <span class="text-xs font-medium text-emerald-300 shrink-0">Est. 1RM ${formatWeight(est1RM(item.weightKg, item.reps))}</span>
-            </div>`;
-        }
-        return `
-          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-zinc-950/80 border border-zinc-800/80">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0">
-                <i data-lucide="footprints" class="w-4 h-4"></i>
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-sm font-semibold text-white">${formatDist(item.distanceKm)} Run</span>
-                  ${getUserBadge(item.userSlot)}
-                </div>
-                <p class="text-xs text-zinc-400">${formatDuration(item.durationSec)} • ${escapeHtml(item.date)}${item.notes ? ` • ${escapeHtml(item.notes)}` : ''}</p>
-              </div>
+      container.innerHTML = items.map((item) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-zinc-950/80 border border-zinc-800/80">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+              <i data-lucide="dumbbell" class="w-4 h-4"></i>
             </div>
-            <span class="text-xs font-medium text-indigo-300 shrink-0">${formatPace(item.distanceKm, item.durationSec)}</span>
-          </div>`;
-      }).join('');
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-semibold text-white truncate">${escapeHtml(item.exercise)}</span>
+                ${getUserBadge(item.userSlot)}
+              </div>
+              <p class="text-xs text-zinc-400">${item.sets}×${item.reps} @ ${formatWeight(item.weightKg)} • ${escapeHtml(item.date)}</p>
+            </div>
+          </div>
+          <span class="text-xs font-medium text-emerald-300 shrink-0">Est. 1RM ${formatWeight(est1RM(item.weightKg, item.reps))}</span>
+        </div>`).join('');
       lucide.createIcons();
     }
 
@@ -1010,40 +820,6 @@
       lucide.createIcons();
     }
 
-    function renderRunsList() {
-      const container = document.getElementById('runsList');
-      const runs = filteredRuns();
-
-      if (!runs.length) {
-        container.innerHTML = `<p class="text-sm text-zinc-500 py-6 text-center">No long runs logged yet.</p>`;
-        return;
-      }
-
-      container.innerHTML = runs.map(run => `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-zinc-950/80 border border-zinc-800/80">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-sm font-semibold text-white">${formatDist(run.distanceKm)}</span>
-              ${getUserBadge(run.userSlot)}
-              <span class="text-xs font-semibold text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-full">
-                ${formatPace(run.distanceKm, run.durationSec)}
-              </span>
-            </div>
-            <p class="text-xs text-zinc-300">Time: <span class="font-semibold">${formatDuration(run.durationSec)}</span> • ${escapeHtml(run.date)}</p>
-            ${run.notes ? `<p class="text-[11px] text-zinc-500">${escapeHtml(run.notes)}</p>` : ''}
-          </div>
-          <div class="flex items-center gap-1.5 self-end sm:self-center">
-            <button data-edit-run="${run.id}" title="Edit run" class="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition">
-              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-            </button>
-            <button data-del-run="${run.id}" title="Delete run" class="p-2 rounded-lg bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-300 border border-zinc-800 transition">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
-        </div>`).join('');
-      lucide.createIcons();
-    }
-
     function renderAll() {
       renderHeaderLabels();
       renderFilterButtons();
@@ -1051,13 +827,12 @@
       renderChart();
       renderRecentActivity();
       renderLiftsList();
-      renderRunsList();
     }
 
     // ==================== NAVIGATION & EVENTS ====================
     function switchTab(tabName) {
       state.activeTab = tabName;
-      ['dashboard', 'weights', 'runs'].forEach(t => {
+      ['dashboard', 'weights'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
       });
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1109,30 +884,17 @@
     document.getElementById('liftForm').addEventListener('submit', saveLift);
     document.getElementById('cancelLiftEditBtn').addEventListener('click', resetLiftForm);
     document.getElementById('liftSearch').addEventListener('input', renderLiftsList);
-
-    document.getElementById('runForm').addEventListener('submit', saveRun);
-    document.getElementById('cancelRunEditBtn').addEventListener('click', resetRunForm);
-    document.getElementById('runDistance').addEventListener('input', updateLivePacePreview);
-    document.getElementById('runDuration').addEventListener('input', updateLivePacePreview);
-
     document.getElementById('chartExerciseSelect').addEventListener('change', renderChart);
 
     document.getElementById('liftsList').addEventListener('click', (e) => {
       const editBtn = e.target.closest('[data-edit-lift]');
       const delBtn = e.target.closest('[data-del-lift]');
       if (editBtn) startEditLift(editBtn.dataset.editLift);
-      if (delBtn) openDeleteModal('lift', delBtn.dataset.delLift);
-    });
-
-    document.getElementById('runsList').addEventListener('click', (e) => {
-      const editBtn = e.target.closest('[data-edit-run]');
-      const delBtn = e.target.closest('[data-del-run]');
-      if (editBtn) startEditRun(editBtn.dataset.editRun);
-      if (delBtn) openDeleteModal('run', delBtn.dataset.delRun);
+      if (delBtn) openDeleteModal(delBtn.dataset.delLift);
     });
 
     document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
-      state.pendingDelete = null;
+      state.pendingDeleteId = null;
       document.getElementById('deleteModal').classList.add('hidden');
     });
     document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDelete);
@@ -1183,36 +945,26 @@
       const payload = JSON.stringify({
         exportedAt: new Date().toISOString(),
         names: state.names,
-        lifts: state.lifts,
-        runs: state.runs
+        lifts: state.lifts
       }, null, 2);
-      downloadFile(`ballstrack-backup-${todayISO()}.json`, payload, 'application/json');
+      downloadFile(`track-backup-${todayISO()}.json`, payload, 'application/json');
       showToast('Exported JSON backup');
     });
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
-      const rows = ['type,user,date,exercise_or_distance,weight_or_duration,reps_or_pace,sets,notes'];
+      const rows = ['user,date,exercise,weight,reps,sets,notes'];
       state.lifts.forEach(l => {
         const who = l.userSlot === 'B' ? state.names.B : state.names.A;
         rows.push([
-          'lift', who, l.date || '', JSON.stringify(l.exercise || ''),
+          who, l.date || '', JSON.stringify(l.exercise || ''),
           formatWeight(l.weightKg), l.reps || '', l.sets || '', JSON.stringify(l.notes || '')
         ].join(','));
       });
-      state.runs.forEach(r => {
-        const who = r.userSlot === 'B' ? state.names.B : state.names.A;
-        rows.push([
-          'run', who, r.date || '', JSON.stringify(formatDist(r.distanceKm)),
-          formatDuration(r.durationSec), JSON.stringify(formatPace(r.distanceKm, r.durationSec)), '',
-          JSON.stringify(r.notes || '')
-        ].join(','));
-      });
-      downloadFile(`ballstrack-backup-${todayISO()}.csv`, rows.join('\n'), 'text/csv');
+      downloadFile(`track-backup-${todayISO()}.csv`, rows.join('\n'), 'text/csv');
       showToast('Exported CSV backup');
     });
 
     // Init defaults
     document.getElementById('liftDate').value = todayISO();
-    document.getElementById('runDate').value = todayISO();
     switchTab('dashboard');
     renderAll();
     lucide.createIcons();
