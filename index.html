@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tracker</title>
+  <title>BallsTrack — Shared Gym & Run Tracker</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Inter Font -->
@@ -34,38 +34,18 @@
   <style>
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #070709;
+      background-color: #09090b;
       color: #f4f4f5;
       -webkit-tap-highlight-color: transparent;
-      font-variant-numeric: tabular-nums;
-    }
-    .ambient-bg {
-      background-image:
-        radial-gradient(ellipse 70% 40% at 50% -8%, rgba(16, 185, 129, 0.14), transparent 70%),
-        radial-gradient(ellipse 45% 30% at 85% 12%, rgba(99, 102, 241, 0.10), transparent 70%);
-    }
-    .lux-card {
-      background: linear-gradient(180deg, rgba(24, 24, 29, 0.92) 0%, rgba(15, 15, 19, 0.96) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-        0 18px 36px -18px rgba(0, 0, 0, 0.75);
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .lux-card-hover:hover {
-      border-color: rgba(255, 255, 255, 0.14);
-      box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
-        0 22px 44px -18px rgba(0, 0, 0, 0.85);
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #111115; }
-    ::-webkit-scrollbar-thumb { background: #2e2e36; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #464652; }
+    ::-webkit-scrollbar-track { background: #18181b; }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #52525b; }
     .glass {
-      background: rgba(12, 12, 16, 0.78);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(24, 24, 27, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
     input[type="date"]::-webkit-calendar-picker-indicator {
       filter: invert(0.8);
@@ -73,24 +53,19 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col ambient-bg selection:bg-emerald-500/30 selection:text-emerald-200">
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-40 glass border-b border-white/[0.07]">
-    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-40 glass border-b border-zinc-800/80">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <!-- Brand -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/25 ring-1 ring-white/20">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
           <i data-lucide="dumbbell" class="w-5 h-5 text-zinc-950"></i>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none text-white">Track</h1>
-            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide uppercase bg-white/[0.05] text-zinc-400 border border-white/[0.08]">
-              Shared Club
-            </span>
-          </div>
-          <p class="text-[11px] text-zinc-400 flex items-center gap-1.5 mt-1">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-none text-white">BallsTrack</h1>
+          <p class="text-[11px] text-zinc-400 flex items-center gap-1 mt-0.5">
             <span id="syncDot" class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
             <span id="syncStatus">Connecting...</span>
           </p>
@@ -100,34 +75,34 @@
       <!-- Controls: Profile Switcher, Units, Export -->
       <div class="flex items-center gap-2">
         <button id="userSwitchBtn" title="Switch who is logging"
-          class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/[0.09] hover:border-emerald-400/50 hover:bg-white/[0.07] transition text-xs font-medium">
-          <span id="activeUserDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]"></span>
-          <span id="activeUserName" class="max-w-[80px] sm:max-w-[110px] truncate text-white">Alex</span>
+          class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-zinc-900 border border-zinc-700/80 hover:border-emerald-500/60 transition text-xs font-medium">
+          <span id="activeUserDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span id="activeUserName" class="max-w-[80px] sm:max-w-[110px] truncate">Alex</span>
           <i data-lucide="repeat" class="w-3.5 h-3.5 text-zinc-400"></i>
         </button>
 
         <button id="unitToggleBtn" title="Toggle kg/km vs lbs/mi"
-          class="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/[0.09] hover:border-white/20 hover:bg-white/[0.07] transition text-xs font-semibold text-zinc-200">
+          class="px-2.5 py-1.5 rounded-xl bg-zinc-900 border border-zinc-700/80 hover:border-zinc-500 transition text-xs font-semibold text-zinc-200">
           kg / km
         </button>
 
         <button id="exportBtn" title="Export / Backup Data"
-          class="p-2 rounded-xl bg-white/[0.04] border border-white/[0.09] hover:border-white/20 hover:bg-white/[0.07] transition text-zinc-300">
+          class="p-2 rounded-xl bg-zinc-900 border border-zinc-700/80 hover:border-zinc-500 transition text-zinc-300">
           <i data-lucide="download" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
 
     <!-- Desktop Navigation Tabs -->
-    <div class="hidden sm:block max-w-6xl mx-auto px-4 pb-2.5">
-      <nav class="inline-flex p-1 rounded-2xl bg-black/45 border border-white/[0.07] gap-1">
-        <button data-tab="dashboard" class="tab-btn px-4 py-1.5 rounded-xl text-sm font-medium transition flex items-center gap-2">
+    <div class="hidden sm:block max-w-6xl mx-auto px-4 pb-2">
+      <nav class="inline-flex p-1 rounded-xl bg-zinc-900/90 border border-zinc-800 gap-1">
+        <button data-tab="dashboard" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
         </button>
-        <button data-tab="weights" class="tab-btn px-4 py-1.5 rounded-xl text-sm font-medium transition flex items-center gap-2">
+        <button data-tab="weights" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2">
           <i data-lucide="dumbbell" class="w-4 h-4"></i> Weight Tracker
         </button>
-        <button data-tab="runs" class="tab-btn px-4 py-1.5 rounded-xl text-sm font-medium transition flex items-center gap-2">
+        <button data-tab="runs" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2">
           <i data-lucide="footprints" class="w-4 h-4"></i> Long Runs
         </button>
       </nav>
@@ -135,142 +110,86 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 pb-24 sm:pb-12 space-y-6">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 pb-24 sm:pb-10 space-y-6">
 
     <!-- Friend Filter Bar -->
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-1 bg-black/45 p-1 rounded-2xl border border-white/[0.07]">
-        <button data-filter="All" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium transition">Both</button>
-        <button data-filter="A" id="filterUserA" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium transition flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 bg-zinc-900/80 p-1 rounded-xl border border-zinc-800">
+        <button data-filter="All" class="filter-btn px-3 py-1 rounded-lg text-xs font-medium transition">Both</button>
+        <button data-filter="A" id="filterUserA" class="filter-btn px-3 py-1 rounded-lg text-xs font-medium transition flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span><span id="filterLabelA">Alex</span>
         </button>
-        <button data-filter="B" id="filterUserB" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium transition flex items-center gap-1.5">
+        <button data-filter="B" id="filterUserB" class="filter-btn px-3 py-1 rounded-lg text-xs font-medium transition flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-indigo-400"></span><span id="filterLabelB">Sam</span>
         </button>
       </div>
-      <button id="editNamesBtn" class="text-xs text-zinc-400 hover:text-white flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-white/[0.04] transition">
-        <i data-lucide="user-pen" class="w-3.5 h-3.5 text-zinc-400"></i> Edit friend names
+      <button id="editNamesBtn" class="text-xs text-zinc-400 hover:text-zinc-200 underline underline-offset-4 transition">
+        Edit friend names
       </button>
     </div>
 
     <!-- ==================== DASHBOARD TAB ==================== -->
     <section id="tab-dashboard" class="space-y-6">
-      <!-- KPI Summary Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-        <div class="lux-card lux-card-hover rounded-2xl p-4 sm:p-5">
-          <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2.5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2">
             <span>Total Entries</span>
-            <span class="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-              <i data-lucide="activity" class="w-3.5 h-3.5 text-emerald-400"></i>
-            </span>
+            <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>
           </div>
-          <p id="statTotalWorkouts" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">0</p>
+          <p id="statTotalWorkouts" class="text-2xl sm:text-3xl font-bold text-white">0</p>
           <p class="text-[11px] text-zinc-500 mt-1">Weights + Runs logged</p>
         </div>
-
-        <div class="lux-card lux-card-hover rounded-2xl p-4 sm:p-5">
-          <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2.5">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2">
             <span>Total Volume</span>
-            <span class="w-7 h-7 rounded-lg bg-orange-500/10 border border-orange-500/20 flex items-center justify-center">
-              <i data-lucide="flame" class="w-3.5 h-3.5 text-orange-400"></i>
-            </span>
+            <i data-lucide="flame" class="w-4 h-4 text-orange-400"></i>
           </div>
-          <p id="statTotalVolume" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">0</p>
+          <p id="statTotalVolume" class="text-2xl sm:text-3xl font-bold text-white">0</p>
           <p id="statVolumeUnit" class="text-[11px] text-zinc-500 mt-1">kg lifted</p>
         </div>
-
-        <div class="lux-card lux-card-hover rounded-2xl p-4 sm:p-5">
-          <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2.5">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2">
             <span>Run Distance</span>
-            <span class="w-7 h-7 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center">
-              <i data-lucide="route" class="w-3.5 h-3.5 text-indigo-400"></i>
-            </span>
+            <i data-lucide="route" class="w-4 h-4 text-indigo-400"></i>
           </div>
-          <p id="statTotalDistance" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">0</p>
+          <p id="statTotalDistance" class="text-2xl sm:text-3xl font-bold text-white">0</p>
           <p id="statDistanceUnit" class="text-[11px] text-zinc-500 mt-1">km total</p>
         </div>
-
-        <div class="lux-card lux-card-hover rounded-2xl p-4 sm:p-5">
-          <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2.5">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2">
             <span>Active Streak</span>
-            <span class="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
-              <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i>
-            </span>
+            <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
           </div>
-          <p id="statStreak" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">0 wks</p>
+          <p id="statStreak" class="text-2xl sm:text-3xl font-bold text-white">0 wks</p>
           <p class="text-[11px] text-zinc-500 mt-1">Consecutive weeks</p>
         </div>
       </div>
 
-      <!-- Head-to-Head Rival Card -->
-      <div class="lux-card rounded-2xl p-5 sm:p-6">
-        <div class="flex items-center justify-between gap-2 mb-4">
+      <!-- Progress Chart Card -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-              <i data-lucide="swords" class="w-4 h-4 text-emerald-400"></i> Head-to-Head Breakdown
-            </h2>
-            <p class="text-xs text-zinc-400">Side-by-side training output across the shared log</p>
+            <h2 class="text-base sm:text-lg font-semibold text-white">Strength Progression</h2>
+            <p class="text-xs text-zinc-400">Estimated 1RM (Epley) &amp; top weight over time</p>
           </div>
-          <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-400">
-            Live Totals
-          </span>
+          <select id="chartExerciseSelect"
+            class="bg-zinc-950 border border-zinc-700 text-zinc-100 text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-500">
+          </select>
         </div>
-        <div id="headToHeadGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-      </div>
-
-      <!-- Charts Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Strength Progress Chart Card -->
-        <div class="lux-card rounded-2xl p-5 sm:p-6">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-            <div>
-              <h2 class="text-base font-bold text-white">Strength Progression</h2>
-              <p class="text-xs text-zinc-400">Estimated 1RM (Epley) &amp; set weight</p>
-            </div>
-            <select id="chartExerciseSelect"
-              class="bg-black/50 border border-white/10 text-zinc-100 text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
-            </select>
-          </div>
-          <div class="relative h-60 w-full">
-            <canvas id="progressChart"></canvas>
-            <div id="chartEmptyState" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-zinc-950/85 rounded-xl border border-dashed border-white/10">
-              <i data-lucide="line-chart" class="w-7 h-7 text-zinc-600 mb-2"></i>
-              <p class="text-sm font-medium text-zinc-300">No lift data yet</p>
-              <button type="button" data-jump-tab="weights" class="mt-2.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-4">
-                Log first lift →
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Run Distance Chart Card -->
-        <div class="lux-card rounded-2xl p-5 sm:p-6">
-          <div class="flex items-center justify-between gap-3 mb-4">
-            <div>
-              <h2 class="text-base font-bold text-white">Long Run Mileage</h2>
-              <p class="text-xs text-zinc-400">Recent run distances over time</p>
-            </div>
-            <span class="text-[11px] font-semibold text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-full">
-              Endurance
-            </span>
-          </div>
-          <div class="relative h-60 w-full">
-            <canvas id="runChart"></canvas>
-            <div id="runChartEmptyState" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-zinc-950/85 rounded-xl border border-dashed border-white/10">
-              <i data-lucide="footprints" class="w-7 h-7 text-zinc-600 mb-2"></i>
-              <p class="text-sm font-medium text-zinc-300">No run data yet</p>
-              <button type="button" data-jump-tab="runs" class="mt-2.5 text-xs font-semibold text-indigo-400 hover:text-indigo-300 underline underline-offset-4">
-                Log first run →
-              </button>
-            </div>
+        <div class="relative h-64 sm:h-72 w-full">
+          <canvas id="progressChart"></canvas>
+          <div id="chartEmptyState" class="hidden absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-zinc-900/90 rounded-xl border border-dashed border-zinc-800">
+            <i data-lucide="line-chart" class="w-8 h-8 text-zinc-600 mb-2"></i>
+            <p class="text-sm font-medium text-zinc-300">No lift data yet</p>
+            <p class="text-xs text-zinc-500 mt-1">Log your first weight set to see your strength progression chart here.</p>
           </div>
         </div>
       </div>
 
       <!-- Recent Activity Feed -->
-      <div class="lux-card rounded-2xl p-5 sm:p-6">
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="text-base sm:text-lg font-bold text-white">Recent Activity</h2>
+          <h2 class="text-base sm:text-lg font-semibold text-white">Recent Activity</h2>
           <span class="text-xs text-zinc-400">Shared live feed</span>
         </div>
         <div id="recentActivityList" class="space-y-2.5"></div>
@@ -279,82 +198,72 @@
 
     <!-- ==================== WEIGHT TRACKER TAB ==================== -->
     <section id="tab-weights" class="hidden space-y-6">
-      <div class="lux-card rounded-2xl p-5 sm:p-6">
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6">
         <div class="flex items-center justify-between mb-4">
-          <h2 id="liftFormTitle" class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+          <h2 id="liftFormTitle" class="text-base sm:text-lg font-semibold text-white flex items-center gap-2">
             <i data-lucide="plus-circle" class="w-5 h-5 text-emerald-400"></i> Log Weight Set
           </h2>
-          <button id="cancelLiftEditBtn" class="hidden text-xs text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-white/[0.06]">
+          <button id="cancelLiftEditBtn" class="hidden text-xs text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-zinc-800">
             Cancel Edit
           </button>
         </div>
 
         <!-- Quick Exercise Presets -->
         <div class="flex flex-wrap gap-1.5 mb-4">
-          <button type="button" class="preset-btn px-3 py-1 rounded-xl text-xs bg-white/[0.04] hover:bg-emerald-500/15 hover:text-emerald-300 border border-white/[0.08] transition">Bench Press</button>
-          <button type="button" class="preset-btn px-3 py-1 rounded-xl text-xs bg-white/[0.04] hover:bg-emerald-500/15 hover:text-emerald-300 border border-white/[0.08] transition">Squat</button>
-          <button type="button" class="preset-btn px-3 py-1 rounded-xl text-xs bg-white/[0.04] hover:bg-emerald-500/15 hover:text-emerald-300 border border-white/[0.08] transition">Deadlift</button>
-          <button type="button" class="preset-btn px-3 py-1 rounded-xl text-xs bg-white/[0.04] hover:bg-emerald-500/15 hover:text-emerald-300 border border-white/[0.08] transition">Overhead Press</button>
-          <button type="button" class="preset-btn px-3 py-1 rounded-xl text-xs bg-white/[0.04] hover:bg-emerald-500/15 hover:text-emerald-300 border border-white/[0.08] transition">Barbell Row</button>
-          <button type="button" class="preset-btn px-3 py-1 rounded-xl text-xs bg-white/[0.04] hover:bg-emerald-500/15 hover:text-emerald-300 border border-white/[0.08] transition">Pull-ups</button>
-          <button type="button" class="preset-btn px-3 py-1 rounded-xl text-xs bg-white/[0.04] hover:bg-emerald-500/15 hover:text-emerald-300 border border-white/[0.08] transition">Incline DB Press</button>
+          <button type="button" class="preset-btn px-2.5 py-1 rounded-lg text-xs bg-zinc-800 hover:bg-emerald-500/20 hover:text-emerald-300 border border-zinc-700/70 transition">Bench Press</button>
+          <button type="button" class="preset-btn px-2.5 py-1 rounded-lg text-xs bg-zinc-800 hover:bg-emerald-500/20 hover:text-emerald-300 border border-zinc-700/70 transition">Squat</button>
+          <button type="button" class="preset-btn px-2.5 py-1 rounded-lg text-xs bg-zinc-800 hover:bg-emerald-500/20 hover:text-emerald-300 border border-zinc-700/70 transition">Deadlift</button>
+          <button type="button" class="preset-btn px-2.5 py-1 rounded-lg text-xs bg-zinc-800 hover:bg-emerald-500/20 hover:text-emerald-300 border border-zinc-700/70 transition">Overhead Press</button>
+          <button type="button" class="preset-btn px-2.5 py-1 rounded-lg text-xs bg-zinc-800 hover:bg-emerald-500/20 hover:text-emerald-300 border border-zinc-700/70 transition">Barbell Row</button>
+          <button type="button" class="preset-btn px-2.5 py-1 rounded-lg text-xs bg-zinc-800 hover:bg-emerald-500/20 hover:text-emerald-300 border border-zinc-700/70 transition">Pull-ups</button>
+          <button type="button" class="preset-btn px-2.5 py-1 rounded-lg text-xs bg-zinc-800 hover:bg-emerald-500/20 hover:text-emerald-300 border border-zinc-700/70 transition">Incline DB Press</button>
         </div>
 
-        <form id="liftForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
+        <form id="liftForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <div class="lg:col-span-2">
             <label class="block text-xs text-zinc-400 mb-1">Exercise</label>
             <input id="liftExercise" type="text" required placeholder="e.g. Bench Press"
-              class="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400" />
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-xs text-zinc-400 mb-1">Weight (<span class="unit-weight-label">kg</span>)</label>
             <input id="liftWeight" type="number" step="0.5" min="0" required placeholder="80"
-              class="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400" />
-            <div class="flex items-center gap-1 mt-1.5">
-              <button type="button" data-step="-5" class="weight-step flex-1 py-0.5 rounded-md text-[10px] font-semibold bg-white/[0.04] hover:bg-white/[0.1] text-zinc-400 hover:text-white border border-white/[0.07] transition">-5</button>
-              <button type="button" data-step="2.5" class="weight-step flex-1 py-0.5 rounded-md text-[10px] font-semibold bg-white/[0.04] hover:bg-emerald-500/15 text-zinc-400 hover:text-emerald-300 border border-white/[0.07] transition">+2.5</button>
-              <button type="button" data-step="5" class="weight-step flex-1 py-0.5 rounded-md text-[10px] font-semibold bg-white/[0.04] hover:bg-emerald-500/15 text-zinc-400 hover:text-emerald-300 border border-white/[0.07] transition">+5</button>
-              <button type="button" data-step="10" class="weight-step flex-1 py-0.5 rounded-md text-[10px] font-semibold bg-white/[0.04] hover:bg-emerald-500/15 text-zinc-400 hover:text-emerald-300 border border-white/[0.07] transition">+10</button>
-            </div>
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-xs text-zinc-400 mb-1">Reps</label>
             <input id="liftReps" type="number" min="1" required placeholder="8"
-              class="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400" />
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-xs text-zinc-400 mb-1">Sets</label>
             <input id="liftSets" type="number" min="1" value="3" required
-              class="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400" />
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-xs text-zinc-400 mb-1">Date</label>
             <input id="liftDate" type="date" required
-              class="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
           </div>
-          <div class="sm:col-span-2 lg:col-span-2 flex items-center gap-2 text-xs text-zinc-400">
-            <span>Est. 1RM:</span>
-            <span id="live1RMPreview" class="font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg">--</span>
-          </div>
-          <div class="sm:col-span-2 lg:col-span-2">
+          <div class="sm:col-span-2 lg:col-span-4">
             <label class="block text-xs text-zinc-400 mb-1">Notes (optional)</label>
-            <input id="liftNotes" type="text" placeholder="e.g. Felt strong, clean reps"
-              class="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400" />
+            <input id="liftNotes" type="text" placeholder="e.g. Felt strong, pause reps on last set"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500" />
           </div>
           <div class="sm:col-span-2 lg:col-span-2 flex items-end">
             <button type="submit" id="liftSubmitBtn"
-              class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-zinc-950 font-bold rounded-xl px-4 py-2.5 text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20">
+              class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-zinc-950 font-semibold rounded-xl px-4 py-2.5 text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20">
               <i data-lucide="save" class="w-4 h-4"></i> Save Lift
             </button>
           </div>
         </form>
       </div>
 
-      <div class="lux-card rounded-2xl p-5 sm:p-6">
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <h3 class="text-base font-bold text-white">Lifting History</h3>
+          <h3 class="text-base font-semibold text-white">Lifting History</h3>
           <input id="liftSearch" type="text" placeholder="Search exercise or notes..."
-            class="bg-black/50 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 sm:w-60" />
+            class="bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 sm:w-56" />
         </div>
         <div id="liftsList" class="space-y-2.5"></div>
       </div>
@@ -362,36 +271,36 @@
 
     <!-- ==================== LONG RUNS TAB ==================== -->
     <section id="tab-runs" class="hidden space-y-6">
-      <div class="lux-card rounded-2xl p-5 sm:p-6">
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6">
         <div class="flex items-center justify-between mb-4">
-          <h2 id="runFormTitle" class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+          <h2 id="runFormTitle" class="text-base sm:text-lg font-semibold text-white flex items-center gap-2">
             <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-400"></i> Log Long Run
           </h2>
-          <button id="cancelRunEditBtn" class="hidden text-xs text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-white/[0.06]">
+          <button id="cancelRunEditBtn" class="hidden text-xs text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-zinc-800">
             Cancel Edit
           </button>
         </div>
 
-        <form id="runForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
+        <form id="runForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <div>
             <label class="block text-xs text-zinc-400 mb-1">Date</label>
             <input id="runDate" type="date" required
-              class="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-400" />
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
           </div>
           <div>
             <label class="block text-xs text-zinc-400 mb-1">Distance (<span class="unit-dist-label">km</span>)</label>
             <input id="runDistance" type="number" step="0.01" min="0.01" required placeholder="10.0"
-              class="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-400" />
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
           </div>
           <div>
             <label class="block text-xs text-zinc-400 mb-1">Duration (mm:ss or hh:mm:ss)</label>
             <input id="runDuration" type="text" required placeholder="52:30"
-              class="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-400" />
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
           </div>
           <div class="lg:col-span-3">
             <label class="block text-xs text-zinc-400 mb-1">Route / Notes (optional)</label>
             <input id="runNotes" type="text" placeholder="e.g. Park loop, easy Zone 2 pace"
-              class="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-400" />
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
           </div>
           <div class="sm:col-span-2 lg:col-span-4 flex items-center gap-2 text-xs text-zinc-400">
             <span>Estimated Pace:</span>
@@ -399,15 +308,15 @@
           </div>
           <div class="sm:col-span-2 lg:col-span-2">
             <button type="submit" id="runSubmitBtn"
-              class="w-full bg-indigo-500 hover:bg-indigo-400 active:scale-[0.98] text-white font-bold rounded-xl px-4 py-2.5 text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20">
+              class="w-full bg-indigo-500 hover:bg-indigo-400 active:scale-[0.98] text-white font-semibold rounded-xl px-4 py-2.5 text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20">
               <i data-lucide="save" class="w-4 h-4"></i> Save Run
             </button>
           </div>
         </form>
       </div>
 
-      <div class="lux-card rounded-2xl p-5 sm:p-6">
-        <h3 class="text-base font-bold text-white mb-4">Run History</h3>
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6">
+        <h3 class="text-base font-semibold text-white mb-4">Run History</h3>
         <div id="runsList" class="space-y-2.5"></div>
       </div>
     </section>
@@ -415,7 +324,7 @@
   </main>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-40 glass border-t border-white/[0.08] px-3 py-2 flex justify-around">
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-40 glass border-t border-zinc-800 px-3 py-2 flex justify-around">
     <button data-tab="dashboard" class="tab-btn-mobile flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-[11px] font-medium transition">
       <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
     </button>
@@ -428,43 +337,43 @@
   </nav>
 
   <!-- Edit Names Modal -->
-  <div id="namesModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="lux-card rounded-2xl max-w-sm w-full p-5 space-y-4">
-      <h3 class="text-base font-bold text-white">Edit Friend Names</h3>
+  <div id="namesModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Edit Friend Names</h3>
       <div class="space-y-3">
         <div>
           <label class="block text-xs text-zinc-400 mb-1 flex items-center gap-1.5">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Person 1 Name
           </label>
-          <input id="inputNameA" type="text" class="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400" />
+          <input id="inputNameA" type="text" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
         </div>
         <div>
           <label class="block text-xs text-zinc-400 mb-1 flex items-center gap-1.5">
             <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span> Person 2 Name
           </label>
-          <input id="inputNameB" type="text" class="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-400" />
+          <input id="inputNameB" type="text" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button id="closeNamesModal" class="px-4 py-2 rounded-xl text-xs font-medium text-zinc-300 bg-white/[0.06] hover:bg-white/[0.1]">Cancel</button>
-        <button id="saveNamesBtn" class="px-4 py-2 rounded-xl text-xs font-bold text-zinc-950 bg-emerald-500 hover:bg-emerald-400">Save Names</button>
+        <button id="closeNamesModal" class="px-4 py-2 rounded-xl text-xs font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700">Cancel</button>
+        <button id="saveNamesBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-950 bg-emerald-500 hover:bg-emerald-400">Save Names</button>
       </div>
     </div>
   </div>
 
   <!-- Export Modal -->
-  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="lux-card rounded-2xl max-w-sm w-full p-5 space-y-4">
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">Backup &amp; Export Data</h3>
+        <h3 class="text-base font-semibold text-white">Backup &amp; Export Data</h3>
         <button id="closeExportModal" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <p class="text-xs text-zinc-400">Download all logged weights and long runs to keep a permanent backup.</p>
       <div class="grid grid-cols-2 gap-3">
-        <button id="exportJsonBtn" class="px-4 py-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-sm font-medium text-white transition flex flex-col items-center gap-1">
+        <button id="exportJsonBtn" class="px-4 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-sm font-medium text-white transition flex flex-col items-center gap-1">
           <i data-lucide="file-json" class="w-5 h-5 text-emerald-400"></i> Export JSON
         </button>
-        <button id="exportCsvBtn" class="px-4 py-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-sm font-medium text-white transition flex flex-col items-center gap-1">
+        <button id="exportCsvBtn" class="px-4 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-sm font-medium text-white transition flex flex-col items-center gap-1">
           <i data-lucide="file-spreadsheet" class="w-5 h-5 text-indigo-400"></i> Export CSV
         </button>
       </div>
@@ -472,25 +381,25 @@
   </div>
 
   <!-- Delete Confirm Modal -->
-  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="lux-card rounded-2xl max-w-xs w-full p-5 space-y-4 text-center">
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-xs w-full p-5 space-y-4 shadow-2xl text-center">
       <div class="w-10 h-10 rounded-full bg-red-500/15 text-red-400 flex items-center justify-center mx-auto">
         <i data-lucide="trash-2" class="w-5 h-5"></i>
       </div>
       <div>
-        <h3 class="text-base font-bold text-white">Delete this entry?</h3>
+        <h3 class="text-base font-semibold text-white">Delete this entry?</h3>
         <p class="text-xs text-zinc-400 mt-1">This removes it for both you and your friend.</p>
       </div>
       <div class="flex gap-2">
-        <button id="cancelDeleteBtn" class="flex-1 px-4 py-2 rounded-xl text-xs font-medium text-zinc-300 bg-white/[0.06] hover:bg-white/[0.1]">Cancel</button>
-        <button id="confirmDeleteBtn" class="flex-1 px-4 py-2 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-500">Delete</button>
+        <button id="cancelDeleteBtn" class="flex-1 px-4 py-2 rounded-xl text-xs font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700">Cancel</button>
+        <button id="confirmDeleteBtn" class="flex-1 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-red-600 hover:bg-red-500">Delete</button>
       </div>
     </div>
   </div>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
-    <div id="toastInner" class="px-4 py-2.5 rounded-xl bg-zinc-900/95 border border-emerald-500/40 text-xs font-medium text-white shadow-2xl flex items-center gap-2 backdrop-blur-md">
+    <div id="toastInner" class="px-4 py-2 rounded-xl bg-zinc-800 border border-emerald-500/40 text-xs font-medium text-white shadow-xl flex items-center gap-2">
       <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
       <span id="toastMsg">Saved</span>
     </div>
@@ -534,8 +443,7 @@
       editingLiftId: null,
       editingRunId: null,
       pendingDelete: null,
-      strengthChart: null,
-      runChart: null
+      chartInstance: null
     };
 
     const todayISO = () => new Date().toISOString().split('T')[0];
@@ -545,7 +453,7 @@
       const inner = document.getElementById('toastInner');
       const msgEl = document.getElementById('toastMsg');
       msgEl.textContent = msg;
-      inner.className = `px-4 py-2.5 rounded-xl bg-zinc-900/95 border ${isError ? 'border-red-500/50' : 'border-emerald-500/40'} text-xs font-medium text-white shadow-2xl flex items-center gap-2 backdrop-blur-md`;
+      inner.className = `px-4 py-2 rounded-xl bg-zinc-800 border ${isError ? 'border-red-500/50' : 'border-emerald-500/40'} text-xs font-medium text-white shadow-xl flex items-center gap-2`;
       toast.classList.remove('opacity-0', 'pointer-events-none');
       setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none'), 2400);
     }
@@ -589,8 +497,9 @@
       const h = Math.floor(sTotal / 3600);
       const m = Math.floor((sTotal % 3600) / 60);
       const s = sTotal % 60;
+      const mm = String(m).padStart(2, '0');
       const ss = String(s).padStart(2, '0');
-      return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+      return h > 0 ? `${h}:${mm}:${ss}` : `${m}:${ss}`;
     }
 
     function formatPace(distanceKm, durationSec) {
@@ -663,7 +572,7 @@
       const weekKey = (iso) => {
         const d = new Date(iso + 'T00:00:00');
         if (isNaN(d)) return null;
-        const day = (d.getDay() + 6) % 7;
+        const day = (d.getDay() + 6) % 7; // Monday = 0
         const monday = new Date(d);
         monday.setDate(d.getDate() - day);
         return monday.toISOString().split('T')[0];
@@ -690,6 +599,7 @@
         if (data.nameA) state.names.A = String(data.nameA);
         if (data.nameB) state.names.B = String(data.nameB);
       }
+      renderHeaderLabels();
       renderAll();
     }, (err) => {
       console.error('Settings sync error:', err);
@@ -753,7 +663,6 @@
           showToast('Lift logged');
           document.getElementById('liftWeight').value = '';
           document.getElementById('liftNotes').value = '';
-          updateLive1RMPreview();
         }
       } catch (err) {
         console.error(err);
@@ -769,7 +678,6 @@
       document.getElementById('liftForm').reset();
       document.getElementById('liftDate').value = todayISO();
       document.getElementById('liftSets').value = 3;
-      updateLive1RMPreview();
       lucide.createIcons();
     }
 
@@ -788,7 +696,6 @@
       document.getElementById('liftSets').value = lift.sets || 1;
       document.getElementById('liftDate').value = lift.date || todayISO();
       document.getElementById('liftNotes').value = lift.notes || '';
-      updateLive1RMPreview();
       lucide.createIcons();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -884,17 +791,6 @@
       }
     }
 
-    function updateLive1RMPreview() {
-      const wVal = Number(document.getElementById('liftWeight').value);
-      const rVal = Number(document.getElementById('liftReps').value);
-      const el = document.getElementById('live1RMPreview');
-      if (wVal > 0 && rVal >= 1) {
-        el.textContent = formatWeight(toKg(est1RM(wVal, rVal)));
-      } else {
-        el.textContent = '--';
-      }
-    }
-
     function updateLivePacePreview() {
       const distVal = Number(document.getElementById('runDistance').value);
       const secVal = parseDurationToSec(document.getElementById('runDuration').value);
@@ -910,11 +806,12 @@
     function renderHeaderLabels() {
       const activeName = state.activeSlot === 'A' ? state.names.A : state.names.B;
       document.getElementById('activeUserName').textContent = activeName;
-      document.getElementById('activeUserDot').className = `w-2.5 h-2.5 rounded-full ${state.activeSlot === 'A' ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]' : 'bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.7)]'}`;
+      document.getElementById('activeUserDot').className = `w-2.5 h-2.5 rounded-full ${state.activeSlot === 'A' ? 'bg-emerald-400' : 'bg-indigo-400'}`;
       document.getElementById('filterLabelA').textContent = state.names.A;
       document.getElementById('filterLabelB').textContent = state.names.B;
 
-      document.getElementById('unitToggleBtn').textContent = state.unit === 'metric' ? 'kg / km' : 'lbs / mi';
+      const unitLabel = state.unit === 'metric' ? 'kg / km' : 'lbs / mi';
+      document.getElementById('unitToggleBtn').textContent = unitLabel;
       document.querySelectorAll('.unit-weight-label').forEach(el => {
         el.textContent = state.unit === 'metric' ? 'kg' : 'lbs';
       });
@@ -923,7 +820,6 @@
       });
       document.getElementById('statVolumeUnit').textContent = `${state.unit === 'metric' ? 'kg' : 'lbs'} lifted`;
       document.getElementById('statDistanceUnit').textContent = `${state.unit === 'metric' ? 'km' : 'mi'} total`;
-      updateLive1RMPreview();
       updateLivePacePreview();
     }
 
@@ -931,8 +827,8 @@
       document.querySelectorAll('.filter-btn').forEach(btn => {
         const isActive = btn.dataset.filter === state.filterUser;
         btn.className = isActive
-          ? 'filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-zinc-950 shadow-sm transition flex items-center gap-1.5'
-          : 'filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white transition flex items-center gap-1.5';
+          ? 'filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-zinc-950 transition flex items-center gap-1.5'
+          : 'filter-btn px-3 py-1 rounded-lg text-xs font-medium text-zinc-400 hover:text-white transition flex items-center gap-1.5';
       });
     }
 
@@ -953,49 +849,7 @@
       document.getElementById('statStreak').textContent = `${streak} ${streak === 1 ? 'wk' : 'wks'}`;
     }
 
-    function renderHeadToHead() {
-      const grid = document.getElementById('headToHeadGrid');
-      const prIds = computePRIds();
-
-      const buildSide = (slot, name, accentRing, dotCls) => {
-        const sLifts = state.lifts.filter(l => (l.userSlot || 'A') === slot);
-        const sRuns = state.runs.filter(r => (r.userSlot || 'A') === slot);
-        const volKg = sLifts.reduce((acc, l) => acc + (Number(l.weightKg) || 0) * (Number(l.reps) || 0) * (Number(l.sets) || 1), 0);
-        const distKm = sRuns.reduce((acc, r) => acc + (Number(r.distanceKm) || 0), 0);
-        const prs = sLifts.filter(l => prIds.has(l.id)).length;
-
-        return `
-          <div class="rounded-2xl bg-black/40 border border-white/[0.07] p-4 space-y-3 ${accentRing}">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full ${dotCls}"></span>
-                <span class="text-sm font-bold text-white">${escapeHtml(name)}</span>
-              </div>
-              <span class="text-[11px] text-zinc-400">${sLifts.length + sRuns.length} sessions</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2 pt-1">
-              <div class="rounded-xl bg-white/[0.03] border border-white/[0.05] p-2.5">
-                <p class="text-[10px] uppercase tracking-wider text-zinc-500">Volume</p>
-                <p class="text-xs sm:text-sm font-bold text-white mt-0.5">${formatWeight(volKg)}</p>
-              </div>
-              <div class="rounded-xl bg-white/[0.03] border border-white/[0.05] p-2.5">
-                <p class="text-[10px] uppercase tracking-wider text-zinc-500">Distance</p>
-                <p class="text-xs sm:text-sm font-bold text-white mt-0.5">${formatDist(distKm)}</p>
-              </div>
-              <div class="rounded-xl bg-white/[0.03] border border-white/[0.05] p-2.5">
-                <p class="text-[10px] uppercase tracking-wider text-zinc-500">Best Lifts</p>
-                <p class="text-xs sm:text-sm font-bold text-amber-300 mt-0.5">${prs} PR${prs === 1 ? '' : 's'}</p>
-              </div>
-            </div>
-          </div>`;
-      };
-
-      grid.innerHTML =
-        buildSide('A', state.names.A, 'hover:border-emerald-500/30', 'bg-emerald-400') +
-        buildSide('B', state.names.B, 'hover:border-indigo-500/30', 'bg-indigo-400');
-    }
-
-    function renderStrengthChart() {
+    function renderChart() {
       const lifts = filteredLifts().slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
       const select = document.getElementById('chartExerciseSelect');
       const emptyEl = document.getElementById('chartEmptyState');
@@ -1006,9 +860,9 @@
       if (!exercises.length) {
         select.innerHTML = '<option value="">No lifts yet</option>';
         emptyEl.classList.remove('hidden');
-        if (state.strengthChart) {
-          state.strengthChart.destroy();
-          state.strengthChart = null;
+        if (state.chartInstance) {
+          state.chartInstance.destroy();
+          state.chartInstance = null;
         }
         return;
       }
@@ -1024,15 +878,10 @@
       const est1RMSeries = matching.map(m => Number((est1RM(Number(m.weightKg), Number(m.reps)) * factor).toFixed(1)));
       const topWeightSeries = matching.map(m => Number((Number(m.weightKg) * factor).toFixed(1)));
 
-      const canvas = document.getElementById('progressChart');
-      const ctx = canvas.getContext('2d');
-      const grad = ctx.createLinearGradient(0, 0, 0, 220);
-      grad.addColorStop(0, 'rgba(52, 211, 153, 0.28)');
-      grad.addColorStop(1, 'rgba(52, 211, 153, 0.0)');
+      const ctx = document.getElementById('progressChart').getContext('2d');
+      if (state.chartInstance) state.chartInstance.destroy();
 
-      if (state.strengthChart) state.strengthChart.destroy();
-
-      state.strengthChart = new Chart(ctx, {
+      state.chartInstance = new Chart(ctx, {
         type: 'line',
         data: {
           labels,
@@ -1041,11 +890,10 @@
               label: `Est. 1RM (${state.unit === 'metric' ? 'kg' : 'lbs'})`,
               data: est1RMSeries,
               borderColor: '#34d399',
-              backgroundColor: grad,
-              tension: 0.35,
+              backgroundColor: 'rgba(52, 211, 153, 0.15)',
+              tension: 0.3,
               fill: true,
-              pointRadius: 4,
-              pointHoverRadius: 6
+              pointRadius: 4
             },
             {
               label: `Set Weight (${state.unit === 'metric' ? 'kg' : 'lbs'})`,
@@ -1053,7 +901,7 @@
               borderColor: '#818cf8',
               backgroundColor: 'transparent',
               borderDash: [5, 5],
-              tension: 0.35,
+              tension: 0.3,
               pointRadius: 3
             }
           ]
@@ -1065,63 +913,8 @@
             legend: { labels: { color: '#d4d4d8', font: { size: 11 } } }
           },
           scales: {
-            x: { ticks: { color: '#a1a1aa', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
-            y: { ticks: { color: '#a1a1aa', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.05)' } }
-          }
-        }
-      });
-    }
-
-    function renderRunChart() {
-      const runs = filteredRuns().slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-      const emptyEl = document.getElementById('runChartEmptyState');
-      const canvas = document.getElementById('runChart');
-
-      if (!runs.length) {
-        emptyEl.classList.remove('hidden');
-        if (state.runChart) {
-          state.runChart.destroy();
-          state.runChart = null;
-        }
-        return;
-      }
-
-      emptyEl.classList.add('hidden');
-      const ctx = canvas.getContext('2d');
-      const grad = ctx.createLinearGradient(0, 0, 0, 220);
-      grad.addColorStop(0, 'rgba(129, 140, 248, 0.32)');
-      grad.addColorStop(1, 'rgba(129, 140, 248, 0.0)');
-
-      const factor = state.unit === 'metric' ? 1 : KM_TO_MI;
-      const labels = runs.map(r => r.date);
-      const distSeries = runs.map(r => Number((Number(r.distanceKm) * factor).toFixed(2)));
-
-      if (state.runChart) state.runChart.destroy();
-
-      state.runChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [{
-            label: `Distance (${state.unit === 'metric' ? 'km' : 'mi'})`,
-            data: distSeries,
-            borderColor: '#818cf8',
-            backgroundColor: grad,
-            tension: 0.35,
-            fill: true,
-            pointRadius: 4,
-            pointHoverRadius: 6
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { labels: { color: '#d4d4d8', font: { size: 11 } } }
-          },
-          scales: {
-            x: { ticks: { color: '#a1a1aa', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
-            y: { ticks: { color: '#a1a1aa', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.05)' } }
+            x: { ticks: { color: '#a1a1aa', font: { size: 11 } }, grid: { color: 'rgba(63,63,70,0.3)' } },
+            y: { ticks: { color: '#a1a1aa', font: { size: 11 } }, grid: { color: 'rgba(63,63,70,0.3)' } }
           }
         }
       });
@@ -1135,27 +928,16 @@
       ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
 
       if (!combined.length) {
-        container.innerHTML = `
-          <div class="py-8 text-center space-y-2">
-            <p class="text-sm text-zinc-400">No workouts or runs logged yet.</p>
-            <div class="flex items-center justify-center gap-3 pt-1">
-              <button type="button" data-jump-tab="weights" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
-                + Log Lift
-              </button>
-              <button type="button" data-jump-tab="runs" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25 transition">
-                + Log Run
-              </button>
-            </div>
-          </div>`;
+        container.innerHTML = `<p class="text-sm text-zinc-500 py-6 text-center">No workouts or runs logged yet — add your first lift or run!</p>`;
         return;
       }
 
       container.innerHTML = combined.map(({ kind, item }) => {
         if (kind === 'lift') {
           return `
-            <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-black/40 border border-white/[0.06] hover:border-white/[0.12] transition">
+            <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-zinc-950/80 border border-zinc-800/80">
               <div class="flex items-center gap-3 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
                   <i data-lucide="dumbbell" class="w-4 h-4"></i>
                 </div>
                 <div class="min-w-0">
@@ -1163,16 +945,16 @@
                     <span class="text-sm font-semibold text-white truncate">${escapeHtml(item.exercise)}</span>
                     ${getUserBadge(item.userSlot)}
                   </div>
-                  <p class="text-xs text-zinc-400 mt-0.5">${item.sets}×${item.reps} @ ${formatWeight(item.weightKg)} • ${escapeHtml(item.date)}</p>
+                  <p class="text-xs text-zinc-400">${item.sets}×${item.reps} @ ${formatWeight(item.weightKg)} • ${escapeHtml(item.date)}</p>
                 </div>
               </div>
-              <span class="text-xs font-semibold text-emerald-300 shrink-0">Est. 1RM ${formatWeight(est1RM(item.weightKg, item.reps))}</span>
+              <span class="text-xs font-medium text-emerald-300 shrink-0">Est. 1RM ${formatWeight(est1RM(item.weightKg, item.reps))}</span>
             </div>`;
         }
         return `
-          <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-black/40 border border-white/[0.06] hover:border-white/[0.12] transition">
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-zinc-950/80 border border-zinc-800/80">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-500/20 flex items-center justify-center shrink-0">
+              <div class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0">
                 <i data-lucide="footprints" class="w-4 h-4"></i>
               </div>
               <div class="min-w-0">
@@ -1180,10 +962,10 @@
                   <span class="text-sm font-semibold text-white">${formatDist(item.distanceKm)} Run</span>
                   ${getUserBadge(item.userSlot)}
                 </div>
-                <p class="text-xs text-zinc-400 mt-0.5">${formatDuration(item.durationSec)} • ${escapeHtml(item.date)}${item.notes ? ` • ${escapeHtml(item.notes)}` : ''}</p>
+                <p class="text-xs text-zinc-400">${formatDuration(item.durationSec)} • ${escapeHtml(item.date)}${item.notes ? ` • ${escapeHtml(item.notes)}` : ''}</p>
               </div>
             </div>
-            <span class="text-xs font-semibold text-indigo-300 shrink-0">${formatPace(item.distanceKm, item.durationSec)}</span>
+            <span class="text-xs font-medium text-indigo-300 shrink-0">${formatPace(item.distanceKm, item.durationSec)}</span>
           </div>`;
       }).join('');
       lucide.createIcons();
@@ -1202,12 +984,12 @@
       container.innerHTML = lifts.map(lift => {
         const isPR = prIds.has(lift.id);
         return `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-black/40 border border-white/[0.06] hover:border-white/[0.12] transition">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-zinc-950/80 border border-zinc-800/80">
             <div class="space-y-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-sm font-semibold text-white">${escapeHtml(lift.exercise)}</span>
                 ${getUserBadge(lift.userSlot)}
-                ${isPR ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35">PR</span>' : ''}
+                ${isPR ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">PR</span>' : ''}
               </div>
               <p class="text-xs text-zinc-300">
                 <span class="font-semibold text-emerald-400">${lift.sets} sets × ${lift.reps} reps</span> @ <span class="font-semibold">${formatWeight(lift.weightKg)}</span>
@@ -1216,10 +998,10 @@
               <p class="text-[11px] text-zinc-500">${escapeHtml(lift.date)}${lift.notes ? ` — ${escapeHtml(lift.notes)}` : ''}</p>
             </div>
             <div class="flex items-center gap-1.5 self-end sm:self-center">
-              <button data-edit-lift="${lift.id}" title="Edit lift" class="p-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] text-zinc-300 border border-white/[0.07] transition">
+              <button data-edit-lift="${lift.id}" title="Edit lift" class="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition">
                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
               </button>
-              <button data-del-lift="${lift.id}" title="Delete lift" class="p-2 rounded-lg bg-white/[0.04] hover:bg-red-500/20 text-zinc-400 hover:text-red-300 border border-white/[0.07] transition">
+              <button data-del-lift="${lift.id}" title="Delete lift" class="p-2 rounded-lg bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-300 border border-zinc-800 transition">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -1238,7 +1020,7 @@
       }
 
       container.innerHTML = runs.map(run => `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-black/40 border border-white/[0.06] hover:border-white/[0.12] transition">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-zinc-950/80 border border-zinc-800/80">
           <div class="space-y-1">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-sm font-semibold text-white">${formatDist(run.distanceKm)}</span>
@@ -1251,10 +1033,10 @@
             ${run.notes ? `<p class="text-[11px] text-zinc-500">${escapeHtml(run.notes)}</p>` : ''}
           </div>
           <div class="flex items-center gap-1.5 self-end sm:self-center">
-            <button data-edit-run="${run.id}" title="Edit run" class="p-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] text-zinc-300 border border-white/[0.07] transition">
+            <button data-edit-run="${run.id}" title="Edit run" class="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition">
               <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
             </button>
-            <button data-del-run="${run.id}" title="Delete run" class="p-2 rounded-lg bg-white/[0.04] hover:bg-red-500/20 text-zinc-400 hover:text-red-300 border border-white/[0.07] transition">
+            <button data-del-run="${run.id}" title="Delete run" class="p-2 rounded-lg bg-zinc-900 hover:bg-red-500/20 text-zinc-400 hover:text-red-300 border border-zinc-800 transition">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             </button>
           </div>
@@ -1266,9 +1048,7 @@
       renderHeaderLabels();
       renderFilterButtons();
       renderStats();
-      renderHeadToHead();
-      renderStrengthChart();
-      renderRunChart();
+      renderChart();
       renderRecentActivity();
       renderLiftsList();
       renderRunsList();
@@ -1283,28 +1063,20 @@
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const active = btn.dataset.tab === tabName;
         btn.className = active
-          ? 'tab-btn px-4 py-1.5 rounded-xl text-sm font-bold bg-emerald-500 text-zinc-950 shadow-sm transition flex items-center gap-2'
-          : 'tab-btn px-4 py-1.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white transition flex items-center gap-2';
+          ? 'tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold bg-emerald-500 text-zinc-950 transition flex items-center gap-2'
+          : 'tab-btn px-4 py-1.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-white transition flex items-center gap-2';
       });
       document.querySelectorAll('.tab-btn-mobile').forEach(btn => {
         const active = btn.dataset.tab === tabName;
         btn.className = active
-          ? 'tab-btn-mobile flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-[11px] font-bold text-emerald-400 bg-emerald-500/10 transition'
+          ? 'tab-btn-mobile flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 transition'
           : 'tab-btn-mobile flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-[11px] font-medium text-zinc-400 transition';
       });
-      if (tabName === 'dashboard') {
-        renderStrengthChart();
-        renderRunChart();
-      }
+      if (tabName === 'dashboard') renderChart();
     }
 
     document.querySelectorAll('.tab-btn, .tab-btn-mobile').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    document.addEventListener('click', (e) => {
-      const jumpBtn = e.target.closest('[data-jump-tab]');
-      if (jumpBtn) switchTab(jumpBtn.dataset.jumpTab);
     });
 
     document.querySelectorAll('.filter-btn').forEach(btn => {
@@ -1334,20 +1106,8 @@
       });
     });
 
-    document.querySelectorAll('.weight-step').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const delta = Number(btn.dataset.step);
-        const input = document.getElementById('liftWeight');
-        const next = Math.max(0, Number(((Number(input.value) || 0) + delta).toFixed(1)));
-        input.value = next;
-        updateLive1RMPreview();
-      });
-    });
-
     document.getElementById('liftForm').addEventListener('submit', saveLift);
     document.getElementById('cancelLiftEditBtn').addEventListener('click', resetLiftForm);
-    document.getElementById('liftWeight').addEventListener('input', updateLive1RMPreview);
-    document.getElementById('liftReps').addEventListener('input', updateLive1RMPreview);
     document.getElementById('liftSearch').addEventListener('input', renderLiftsList);
 
     document.getElementById('runForm').addEventListener('submit', saveRun);
@@ -1355,7 +1115,7 @@
     document.getElementById('runDistance').addEventListener('input', updateLivePacePreview);
     document.getElementById('runDuration').addEventListener('input', updateLivePacePreview);
 
-    document.getElementById('chartExerciseSelect').addEventListener('change', renderStrengthChart);
+    document.getElementById('chartExerciseSelect').addEventListener('change', renderChart);
 
     document.getElementById('liftsList').addEventListener('click', (e) => {
       const editBtn = e.target.closest('[data-edit-lift]');
@@ -1391,6 +1151,7 @@
       const nameB = document.getElementById('inputNameB').value.trim() || 'Sam';
       state.names = { A: nameA, B: nameB };
       document.getElementById('namesModal').classList.add('hidden');
+      renderHeaderLabels();
       renderAll();
       try {
         await set(settingsRef, { nameA, nameB });
