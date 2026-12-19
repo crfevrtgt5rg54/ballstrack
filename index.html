@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BallsTrack — Shared Gym & Run Tracker</title>
+  <title>Tracker — Shared Gym & Run Tracker</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Inter Font -->
@@ -64,7 +64,7 @@
           <i data-lucide="dumbbell" class="w-5 h-5 text-zinc-950"></i>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-none text-white">BallsTrack</h1>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-none text-white">Tracker</h1>
           <p class="text-[11px] text-zinc-400 flex items-center gap-1 mt-0.5">
             <span id="syncDot" class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
             <span id="syncStatus">Connecting...</span>
@@ -102,9 +102,6 @@
         <button data-tab="weights" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2">
           <i data-lucide="dumbbell" class="w-4 h-4"></i> Weight Tracker
         </button>
-        <button data-tab="runs" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-2">
-          <i data-lucide="footprints" class="w-4 h-4"></i> Long Runs
-        </button>
       </nav>
     </div>
   </header>
@@ -137,7 +134,7 @@
             <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>
           </div>
           <p id="statTotalWorkouts" class="text-2xl sm:text-3xl font-bold text-white">0</p>
-          <p class="text-[11px] text-zinc-500 mt-1">Weights + Runs logged</p>
+          <p class="text-[11px] text-zinc-500 mt-1">Weights logged</p>
         </div>
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5">
           <div class="flex items-center justify-between text-zinc-400 text-xs font-medium mb-2">
@@ -269,58 +266,6 @@
       </div>
     </section>
 
-    <!-- ==================== LONG RUNS TAB ==================== -->
-    <section id="tab-runs" class="hidden space-y-6">
-      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6">
-        <div class="flex items-center justify-between mb-4">
-          <h2 id="runFormTitle" class="text-base sm:text-lg font-semibold text-white flex items-center gap-2">
-            <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-400"></i> Log Long Run
-          </h2>
-          <button id="cancelRunEditBtn" class="hidden text-xs text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-zinc-800">
-            Cancel Edit
-          </button>
-        </div>
-
-        <form id="runForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1">Date</label>
-            <input id="runDate" type="date" required
-              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1">Distance (<span class="unit-dist-label">km</span>)</label>
-            <input id="runDistance" type="number" step="0.01" min="0.01" required placeholder="10.0"
-              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1">Duration (mm:ss or hh:mm:ss)</label>
-            <input id="runDuration" type="text" required placeholder="52:30"
-              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div class="lg:col-span-3">
-            <label class="block text-xs text-zinc-400 mb-1">Route / Notes (optional)</label>
-            <input id="runNotes" type="text" placeholder="e.g. Park loop, easy Zone 2 pace"
-              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div class="sm:col-span-2 lg:col-span-4 flex items-center gap-2 text-xs text-zinc-400">
-            <span>Estimated Pace:</span>
-            <span id="livePacePreview" class="font-semibold text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-lg">--:-- /km</span>
-          </div>
-          <div class="sm:col-span-2 lg:col-span-2">
-            <button type="submit" id="runSubmitBtn"
-              class="w-full bg-indigo-500 hover:bg-indigo-400 active:scale-[0.98] text-white font-semibold rounded-xl px-4 py-2.5 text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20">
-              <i data-lucide="save" class="w-4 h-4"></i> Save Run
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6">
-        <h3 class="text-base font-semibold text-white mb-4">Run History</h3>
-        <div id="runsList" class="space-y-2.5"></div>
-      </div>
-    </section>
-
   </main>
 
   <!-- Mobile Bottom Navigation -->
@@ -330,9 +275,6 @@
     </button>
     <button data-tab="weights" class="tab-btn-mobile flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-[11px] font-medium transition">
       <i data-lucide="dumbbell" class="w-5 h-5"></i> Weights
-    </button>
-    <button data-tab="runs" class="tab-btn-mobile flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-[11px] font-medium transition">
-      <i data-lucide="footprints" class="w-5 h-5"></i> Runs
     </button>
   </nav>
 
@@ -572,7 +514,7 @@
       const weekKey = (iso) => {
         const d = new Date(iso + 'T00:00:00');
         if (isNaN(d)) return null;
-        const day = (d.getDay() + 6) % 7; // Monday = 0
+        const day = (d.getDay() + 6) % 7;
         const monday = new Date(d);
         monday.setDate(d.getDate() - day);
         return monday.toISOString().split('T')[0];
@@ -1186,7 +1128,7 @@
         lifts: state.lifts,
         runs: state.runs
       }, null, 2);
-      downloadFile(`ballstrack-backup-${todayISO()}.json`, payload, 'application/json');
+      downloadFile(`tracker-backup-${todayISO()}.json`, payload, 'application/json');
       showToast('Exported JSON backup');
     });
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
@@ -1206,7 +1148,7 @@
           JSON.stringify(r.notes || '')
         ].join(','));
       });
-      downloadFile(`ballstrack-backup-${todayISO()}.csv`, rows.join('\n'), 'text/csv');
+      downloadFile(`tracker-backup-${todayISO()}.csv`, rows.join('\n'), 'text/csv');
       showToast('Exported CSV backup');
     });
 
